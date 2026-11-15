@@ -285,7 +285,9 @@ function PropertyManagement() {
           property.publication_status === "published") ||
         (visibilityFilter === "draft" &&
           property.publication_status === "draft") ||
-        (visibilityFilter === "featured" && property.featured);
+        (visibilityFilter === "featured" && property.featured) ||
+        (visibilityFilter === "available" && property.available_units > 0) ||
+        (visibilityFilter === "sold-out" && property.available_units === 0);
 
       return (
         matchesSearch &&
@@ -1644,6 +1646,8 @@ function PropertyManagement() {
               <option value="published">Published</option>
               <option value="draft">Draft</option>
               <option value="featured">Featured</option>
+              <option value="available">Available units</option>
+              <option value="sold-out">Sold out</option>
             </select>
           </div>
         )}

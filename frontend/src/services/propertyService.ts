@@ -19,6 +19,8 @@ export interface PropertyFilters {
     bedrooms?: number;
     starting_price__gte?: number;
     starting_price__lte?: number;
+    available_units?: number;
+    available_units__gt?: number;
     page?: number;
 }
 

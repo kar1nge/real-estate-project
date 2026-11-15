@@ -87,6 +87,7 @@ class PropertyListAPIView(generics.ListAPIView):
         "featured": ["exact"],
         "amenities": ["exact"],
         "starting_price": ["exact", "gte", "lte"],
+        "available_units": ["exact", "gt"],
     }
 
     search_fields = [
@@ -118,7 +119,7 @@ class PropertyDetailAPIView(generics.RetrieveAPIView):
         )
         similar_properties = (
             Property.objects
-            .filter(publication_status="published")
+            .filter(publication_status="published", available_units__gt=0)
             .select_related("location", "property_type", "status")
             .prefetch_related(
                 "amenities",

@@ -43,6 +43,7 @@ function Properties() {
     const [maximumPrice, setMaximumPrice] = useState("");
     const [currentPage, setCurrentPage] = useState(1);
     const [totalProperties, setTotalProperties] = useState(0);
+    const [availabilityView, setAvailabilityView] = useState<"available" | "sold-out">("available");
 
 const [locationPage, setLocationPage] = useState(0);
 
@@ -116,6 +117,9 @@ const currentLocationPage =
             try {
                 const data = await getProperties({
                     ...activeFilters,
+                    ...(availabilityView === "available"
+                        ? { available_units__gt: 0 }
+                        : { available_units: 0 }),
                     page: currentPage,
                 });
 
@@ -136,7 +140,7 @@ const currentLocationPage =
         };
 
         loadProperties();
-    }, [activeFilters, currentPage]);
+    }, [activeFilters, availabilityView, currentPage]);
 
     const applyFilters = () => {
         const filters: PropertyFilters = {};
@@ -547,11 +551,34 @@ const currentLocationPage =
                         <p className="text-right text-sm text-neutral-500">
                             {loading
                                 ? "Loading properties..."
-                                : `${properties.length} ${properties.length === 1
+                                : `${totalProperties} ${totalProperties === 1
                                     ? "property"
                                     : "properties"
                                 }`}
                         </p>
+                    </div>
+
+                    <div className="mb-7 flex flex-wrap gap-2" aria-label="Property availability">
+                        {([
+                            ["available", "Available properties"],
+                            ["sold-out", "Sold out"],
+                        ] as const).map(([view, label]) => (
+                            <button
+                                key={view}
+                                type="button"
+                                aria-pressed={availabilityView === view}
+                                onClick={() => {
+                                    setCurrentPage(1);
+                                    setAvailabilityView(view);
+                                }}
+                                className={`rounded-full border px-5 py-2.5 text-sm transition ${availabilityView === view
+                                    ? "border-neutral-950 bg-neutral-950 text-white"
+                                    : "border-neutral-200 bg-white text-neutral-700 hover:border-neutral-400"
+                                    }`}
+                            >
+                                {label}
+                            </button>
+                        ))}
                     </div>
 
                     {loading && (

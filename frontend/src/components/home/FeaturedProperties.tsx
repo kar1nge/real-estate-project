@@ -42,7 +42,7 @@ function FeaturedProperties() {
                     getProperties(),
                 ]);
                 const publishedFeatured = featured
-                    .filter((property) => property.publication_status === "published")
+                    .filter((property) => property.publication_status === "published" && property.available_units > 0)
                     .sort((a, b) => {
                         const orderA = a.homepage_order ?? Number.MAX_SAFE_INTEGER;
                         const orderB = b.homepage_order ?? Number.MAX_SAFE_INTEGER;
@@ -53,6 +53,7 @@ function FeaturedProperties() {
                         ? publishedFeatured
                         : allProperties.results.filter(
                               (property) => property.publication_status === "published"
+                              && property.available_units > 0
                           )
                 );
             } catch (error) {
