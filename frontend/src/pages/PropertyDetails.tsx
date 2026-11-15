@@ -306,6 +306,26 @@ function PropertyDetails() {
               {/* Divider */}
               <div className="my-4 w-px bg-neutral-200/80" />
 
+              {/* Available units */}
+              <div className="px-5 py-4 sm:px-7 sm:py-5">
+                <p className="text-[9px] uppercase tracking-[0.25em] text-neutral-400">
+                  Availability
+                </p>
+
+                <div className="mt-2 flex items-baseline gap-1.5">
+                  <span className="text-xl font-light tracking-tight text-neutral-950">
+                    {property.available_units}
+                  </span>
+
+                  <span className="text-[9px] uppercase tracking-[0.16em] text-neutral-400">
+                    {property.available_units === 1 ? "Unit" : "Units"}
+                  </span>
+                </div>
+              </div>
+
+              {/* Divider */}
+              <div className="my-4 w-px bg-neutral-200/80" />
+
               {/* Property type */}
               <div className="px-5 py-4 sm:px-7 sm:py-5">
                 <p className="text-[9px] uppercase tracking-[0.25em] text-neutral-400">

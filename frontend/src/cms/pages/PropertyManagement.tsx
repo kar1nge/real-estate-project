@@ -5,6 +5,7 @@ import VirtualTourManagement from "./VirtualTourManagement";
 import {
   createProperty,
   getPropertiesForManagement,
+  markPropertySoldOut,
   updateProperty,
   uploadPropertyImage,
   updatePropertyImage,
@@ -87,6 +88,8 @@ function PropertyManagement() {
   const [loadingOptions, setLoadingOptions] = useState(true);
 
   const [saving, setSaving] = useState(false);
+  const [soldOutUpdatingId, setSoldOutUpdatingId] = useState<number | null>(null);
+  const [unitActionMessage, setUnitActionMessage] = useState("");
   const [error, setError] = useState("");
   const [saveError, setSaveError] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
@@ -138,6 +141,23 @@ function PropertyManagement() {
       );
     } finally {
       setImageUploading(false);
+    }
+  };
+
+  const handleMarkSoldOut = async (property: Property) => {
+    if (property.available_units === 0 || soldOutUpdatingId !== null) return;
+    if (!window.confirm(`Mark “${property.title}” as sold out? It will be hidden from the public website.`)) return;
+
+    setSoldOutUpdatingId(property.id);
+    setUnitActionMessage("");
+    try {
+      await markPropertySoldOut(property.id);
+      await loadProperties();
+      setUnitActionMessage(`${property.title} marked sold out and hidden from the public website.`);
+    } catch (error) {
+      setUnitActionMessage(error instanceof Error ? error.message : "Unable to update available units.");
+    } finally {
+      setSoldOutUpdatingId(null);
     }
   };
 
@@ -1481,6 +1501,15 @@ function PropertyManagement() {
           </button>
         </div>
 
+        {unitActionMessage && (
+          <div
+            role="status"
+            className="mb-6 rounded-sm border border-[#DCE5D8] bg-[#F4F8F2] px-4 py-3 text-sm text-[#56634F]"
+          >
+            {unitActionMessage}
+          </div>
+        )}
+
         <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
           {[
             ["Properties", properties.length.toString()],
@@ -1701,15 +1730,27 @@ function PropertyManagement() {
                             {Number(property.starting_price).toLocaleString()}
                           </p>
 
-                          <button
-                            type="button"
-                            onClick={() =>
-                              isEditing ? closeEditor() : openEditor(property)
-                            }
-                            className="rounded-sm border border-[#D8D4CC] px-4 py-2 text-xs font-medium text-[#4A4A4A] transition hover:border-[#C5A572] hover:text-[#232323]"
-                          >
-                            {isEditing ? "Close" : "Edit"}
-                          </button>
+                          <div className="flex items-center gap-2">
+                            {property.available_units > 0 && (
+                              <button
+                                type="button"
+                                onClick={() => void handleMarkSoldOut(property)}
+                                disabled={soldOutUpdatingId !== null}
+                                className="rounded-sm border border-[#D8B7AE] px-3 py-2 text-xs font-medium text-[#8A3D32] transition hover:border-[#8A3D32] disabled:cursor-wait disabled:opacity-50"
+                              >
+                                {soldOutUpdatingId === property.id ? "Updating…" : "Mark sold out"}
+                              </button>
+                            )}
+                            <button
+                              type="button"
+                              onClick={() =>
+                                isEditing ? closeEditor() : openEditor(property)
+                              }
+                              className="rounded-sm border border-[#D8D4CC] px-4 py-2 text-xs font-medium text-[#4A4A4A] transition hover:border-[#C5A572] hover:text-[#232323]"
+                            >
+                              {isEditing ? "Close" : property.available_units === 0 ? "Edit units" : "Edit"}
+                            </button>
+                          </div>
                         </div>
                       </div>
                     </div>

@@ -108,6 +108,22 @@ export async function updateProperty(
     return response.json();
 }
 
+export async function markPropertySoldOut(id: number): Promise<void> {
+    const response = await fetch(`${API_URL}${id}/`, {
+        method: "PATCH",
+        credentials: "include",
+        headers: {
+            "Content-Type": "application/json",
+            "X-CSRFToken": getCsrfToken(),
+        },
+        body: JSON.stringify({ available_units: 0 }),
+    });
+
+    if (!response.ok) {
+        throw new Error("Failed to mark property as sold out.");
+    }
+}
+
 export async function getPropertyImages(
     propertyId: number
 ): Promise<PropertyImage[]> {
