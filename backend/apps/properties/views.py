@@ -52,7 +52,7 @@ def public_property_list_queryset():
     )
     return (
         Property.objects
-        .filter(publication_status="published", available_units__gt=0)
+        .filter(publication_status="published")
         .select_related("location", "property_type", "status")
         .prefetch_related(
             "amenities",
@@ -118,7 +118,7 @@ class PropertyDetailAPIView(generics.RetrieveAPIView):
         )
         similar_properties = (
             Property.objects
-            .filter(publication_status="published", available_units__gt=0)
+            .filter(publication_status="published")
             .select_related("location", "property_type", "status")
             .prefetch_related(
                 "amenities",
@@ -127,7 +127,7 @@ class PropertyDetailAPIView(generics.RetrieveAPIView):
         )
         return (
             Property.objects
-            .filter(publication_status="published", available_units__gt=0)
+            .filter(publication_status="published")
             .select_related("location", "property_type", "status")
             .prefetch_related(
                 "amenities",
@@ -157,7 +157,6 @@ class LocationListAPIView(generics.ListAPIView):
                 "properties",
                 filter=Q(
                     properties__publication_status="published",
-                    properties__available_units__gt=0,
                 ),
             )
         )
@@ -186,7 +185,6 @@ class AmenityListAPIView(generics.ListAPIView):
 class VirtualTourDetailAPIView(generics.RetrieveAPIView):
     queryset = VirtualTour.objects.filter(
         property__publication_status="published",
-        property__available_units__gt=0,
     ).prefetch_related(
         "scenes"
     )

@@ -48,7 +48,6 @@ def properties_page_fallback():
     properties = (
         Property.objects.filter(
             publication_status="published",
-            available_units__gt=0,
         )
         .select_related("location", "property_type")
         .order_by("homepage_order", "title")[:30]
@@ -65,12 +64,17 @@ def properties_page_fallback():
         )
         price = f"KSh {property_obj.starting_price:,.0f}"
         units = property_obj.available_units
+        availability = (
+            f'{units} available {"unit" if units == 1 else "units"}'
+            if units > 0
+            else "Sold out"
+        )
         listing_items.append(
             "<li>"
             f'<h2><a href="{property_url}">{title}</a></h2>'
             f"<p>{property_type} in {location} · Starting at {price}</p>"
             f"<p>{description}</p>"
-            f'<p>{units} available {"unit" if units == 1 else "units"}</p>'
+            f"<p>{availability}</p>"
             f'<a href="{property_url}">View {title}</a>'
             "</li>"
         )
@@ -117,7 +121,6 @@ def frontend_index(request):
         property_obj = Property.objects.filter(
             slug=property_match.group(1),
             publication_status="published",
-            available_units__gt=0,
         ).select_related("location", "property_type", "status").prefetch_related("images").first()
         if property_obj:
             title = f"{property_obj.title} | NduKaWa Properties"
@@ -204,7 +207,6 @@ def sitemap_xml(request):
         f"/properties/{slug}/"
         for slug in Property.objects.filter(
             publication_status="published",
-            available_units__gt=0,
         ).values_list("slug", flat=True)
     )
     response = HttpResponse(content_type="application/xml; charset=utf-8")

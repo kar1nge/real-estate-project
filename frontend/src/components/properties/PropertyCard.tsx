@@ -18,7 +18,9 @@ function PropertyCard({
         property.images[0]?.alt_text || property.title;
 
     const propertyUrl = `/properties/${property.slug}`;
-    const unitLabel = `${property.available_units} ${property.available_units === 1 ? "Unit" : "Units"}`;
+    const unitLabel = property.available_units === 0
+        ? "Sold out"
+        : `${property.available_units} ${property.available_units === 1 ? "Unit" : "Units"}`;
 
     switch (variant) {
         // ==========================================

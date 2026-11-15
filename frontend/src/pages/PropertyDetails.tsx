@@ -314,12 +314,14 @@ function PropertyDetails() {
 
                 <div className="mt-2 flex items-baseline gap-1.5">
                   <span className="text-xl font-light tracking-tight text-neutral-950">
-                    {property.available_units}
+                    {property.available_units === 0 ? "Sold out" : property.available_units}
                   </span>
 
-                  <span className="text-[9px] uppercase tracking-[0.16em] text-neutral-400">
-                    {property.available_units === 1 ? "Unit" : "Units"}
-                  </span>
+                  {property.available_units > 0 && (
+                    <span className="text-[9px] uppercase tracking-[0.16em] text-neutral-400">
+                      {property.available_units === 1 ? "Unit" : "Units"}
+                    </span>
+                  )}
                 </div>
               </div>
 

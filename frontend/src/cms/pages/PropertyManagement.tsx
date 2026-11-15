@@ -89,6 +89,7 @@ function PropertyManagement() {
 
   const [saving, setSaving] = useState(false);
   const [soldOutUpdatingId, setSoldOutUpdatingId] = useState<number | null>(null);
+  const [pendingSoldOutPropertyId, setPendingSoldOutPropertyId] = useState<number | null>(null);
   const [unitActionMessage, setUnitActionMessage] = useState("");
   const [error, setError] = useState("");
   const [saveError, setSaveError] = useState("");
@@ -146,14 +147,14 @@ function PropertyManagement() {
 
   const handleMarkSoldOut = async (property: Property) => {
     if (property.available_units === 0 || soldOutUpdatingId !== null) return;
-    if (!window.confirm(`Mark “${property.title}” as sold out? It will be hidden from the public website.`)) return;
 
     setSoldOutUpdatingId(property.id);
     setUnitActionMessage("");
     try {
       await markPropertySoldOut(property.id);
       await loadProperties();
-      setUnitActionMessage(`${property.title} marked sold out and hidden from the public website.`);
+      setUnitActionMessage(`${property.title} marked sold out. It remains visible on the public website.`);
+      setPendingSoldOutPropertyId(null);
     } catch (error) {
       setUnitActionMessage(error instanceof Error ? error.message : "Unable to update available units.");
     } finally {
@@ -821,7 +822,7 @@ function PropertyManagement() {
                 />
 
                 <span className="mt-1 block text-xs leading-5 text-[#77736C]">
-                  Enter 0 when sold out; sold-out properties are hidden from the public site.
+                  Enter 0 when sold out; the listing remains visible on the public site.
                 </span>
               </label>
 
@@ -1510,6 +1511,46 @@ function PropertyManagement() {
           </div>
         )}
 
+        {pendingSoldOutPropertyId !== null && (() => {
+          const pendingProperty = properties.find((item) => item.id === pendingSoldOutPropertyId);
+          if (!pendingProperty) return null;
+          return (
+            <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4">
+              <section
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="sold-out-dialog-title"
+                className="w-full max-w-md rounded-sm border border-[#ECE9E3] bg-white p-6 shadow-xl"
+              >
+                <h2 id="sold-out-dialog-title" className="text-lg font-medium text-[#232323]">
+                  Mark property sold out?
+                </h2>
+                <p className="mt-2 text-sm leading-6 text-[#77736C]">
+                  “{pendingProperty.title}” will remain visible on the public website and show as sold out.
+                </p>
+                <div className="mt-6 flex justify-end gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setPendingSoldOutPropertyId(null)}
+                    disabled={soldOutUpdatingId !== null}
+                    className="rounded-sm border border-[#D8D4CC] px-4 py-2 text-xs font-medium text-[#4A4A4A]"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => void handleMarkSoldOut(pendingProperty)}
+                    disabled={soldOutUpdatingId !== null}
+                    className="rounded-sm bg-[#232323] px-4 py-2 text-xs font-medium text-white disabled:opacity-50"
+                  >
+                    {soldOutUpdatingId === pendingProperty.id ? "Updating…" : "Confirm sold out"}
+                  </button>
+                </div>
+              </section>
+            </div>
+          );
+        })()}
+
         <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
           {[
             ["Properties", properties.length.toString()],
@@ -1734,7 +1775,7 @@ function PropertyManagement() {
                             {property.available_units > 0 && (
                               <button
                                 type="button"
-                                onClick={() => void handleMarkSoldOut(property)}
+                                onClick={() => setPendingSoldOutPropertyId(property.id)}
                                 disabled={soldOutUpdatingId !== null}
                                 className="rounded-sm border border-[#D8B7AE] px-3 py-2 text-xs font-medium text-[#8A3D32] transition hover:border-[#8A3D32] disabled:cursor-wait disabled:opacity-50"
                               >
