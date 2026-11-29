@@ -33,6 +33,10 @@ from django.contrib.auth import get_user_model, update_session_auth_hash
 from django.utils import timezone
 from django.core.exceptions import ValidationError
 from django.core.validators import validate_email
+from django.contrib.auth.password_validation import validate_password
+from django.core.mail import send_mail
+from django.db import transaction
+from django.utils.crypto import get_random_string
 from django.views.decorators.csrf import csrf_protect
 from config.deployment_views import (
     frontend_index,
@@ -42,7 +46,7 @@ from config.deployment_views import (
     robots_txt,
     sitemap_xml,
 )
-from apps.cms_accounts.models import CmsAccountProfile, hash_invitation_token
+from apps.cms_accounts.models import CmsAccountProfile, CmsPasswordResetRequest, hash_invitation_token
 from rest_framework.decorators import api_view, throttle_classes
 from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
@@ -89,6 +93,159 @@ def cms_login_view(request):
         return Response({"detail": "Invalid username or password."}, status=401)
     login(request, user)
     return Response({"authenticated": True, "user": cms_user_payload(user)})
+
+
+def cms_password_reset_throttle_scope(view_function):
+    view_function.cls.throttle_scope = "cms_password_reset"
+    return view_function
+
+
+@cms_password_reset_throttle_scope
+@api_view(["POST"])
+@throttle_classes([ScopedRateThrottle])
+def cms_password_reset_request_view(request):
+    """Create a generic, admin-reviewed password-reset request."""
+    email = str(request.data.get("email", "")).strip().lower()
+    if email:
+        user = get_user_model().objects.filter(
+            email__iexact=email,
+            is_active=True,
+            is_staff=True,
+        ).first()
+        if user:
+            now = timezone.now()
+            CmsPasswordResetRequest.objects.filter(
+                user=user,
+                status=CmsPasswordResetRequest.Status.APPROVED,
+                expires_at__lte=now,
+            ).update(status=CmsPasswordResetRequest.Status.EXPIRED, token_hash="")
+            has_open_request = CmsPasswordResetRequest.objects.filter(
+                user=user,
+                status__in=[
+                    CmsPasswordResetRequest.Status.PENDING,
+                    CmsPasswordResetRequest.Status.APPROVED,
+                ],
+            ).exists()
+            if not has_open_request:
+                CmsPasswordResetRequest.objects.create(user=user)
+    return Response({
+        "detail": "If this email belongs to an active CMS account, an administrator will review the request."
+    }, status=202)
+
+
+@cms_password_reset_throttle_scope
+@api_view(["POST"])
+@throttle_classes([ScopedRateThrottle])
+def cms_password_reset_view(request):
+    token = str(request.data.get("token", ""))
+    password = str(request.data.get("password", ""))
+    confirmation = str(request.data.get("confirm_password", ""))
+    if password != confirmation:
+        return Response({"detail": "The passwords do not match."}, status=400)
+    with transaction.atomic():
+        reset_request = CmsPasswordResetRequest.objects.select_for_update().select_related("user").filter(
+            token_hash=hash_invitation_token(token),
+            status=CmsPasswordResetRequest.Status.APPROVED,
+            expires_at__gt=timezone.now(),
+            user__is_active=True,
+            user__is_staff=True,
+        ).first()
+        if reset_request is None:
+            return Response({"detail": "This password-reset link is invalid or expired."}, status=400)
+        try:
+            validate_password(password, user=reset_request.user)
+        except ValidationError as error:
+            return Response({"detail": " ".join(error.messages)}, status=400)
+        user = get_user_model().objects.select_for_update().get(pk=reset_request.user_id)
+        user.set_password(password)
+        user.save(update_fields=["password"])
+        reset_request.status = CmsPasswordResetRequest.Status.COMPLETED
+        reset_request.token_hash = ""
+        reset_request.expires_at = None
+        reset_request.completed_at = timezone.now()
+        reset_request.save(update_fields=["status", "token_hash", "expires_at", "completed_at"])
+    return Response({"detail": "Your password has been reset. Sign in with your new password."})
+
+
+@require_http_methods(["GET"])
+def cms_password_reset_requests_view(request):
+    if not cms_admin_required(request):
+        return JsonResponse({"detail": "Administrator access required."}, status=403)
+    requests = CmsPasswordResetRequest.objects.filter(
+        status=CmsPasswordResetRequest.Status.PENDING,
+        user__is_active=True,
+        user__is_staff=True,
+    ).select_related("user").order_by("requested_at")
+    return JsonResponse({"results": [{
+        "id": item.pk,
+        "username": item.user.get_username(),
+        "email": item.user.email,
+        "requested_at": item.requested_at.isoformat(),
+    } for item in requests]})
+
+
+@csrf_protect
+@require_http_methods(["POST"])
+def cms_password_reset_approve_view(request, reset_id):
+    if not cms_admin_required(request):
+        return JsonResponse({"detail": "Administrator access required."}, status=403)
+    reset_request = CmsPasswordResetRequest.objects.select_related("user").filter(
+        pk=reset_id,
+        status=CmsPasswordResetRequest.Status.PENDING,
+        user__is_active=True,
+        user__is_staff=True,
+    ).first()
+    if reset_request is None:
+        return JsonResponse({"detail": "Pending password-reset request not found."}, status=404)
+    if not reset_request.user.email:
+        return JsonResponse({"detail": "This account has no email address. Add and verify one before approving a reset."}, status=400)
+
+    raw_token = get_random_string(48)
+    expires_at = timezone.now() + timedelta(minutes=30)
+    reset_url = request.build_absolute_uri(f"/manage/reset-password/{raw_token}")
+    body = (
+        f"A CMS administrator approved a password reset for {reset_request.user.get_username()}.\n\n"
+        f"Choose a new password within 30 minutes using this one-time link:\n{reset_url}\n\n"
+        "If you did not request this, contact the website administrator."
+    )
+    try:
+        sent = send_mail(
+            subject="Your CMS password reset link",
+            message=body,
+            from_email=settings.DEFAULT_FROM_EMAIL,
+            recipient_list=[reset_request.user.email],
+            fail_silently=False,
+        )
+    except Exception:
+        return JsonResponse({"detail": "The reset email could not be sent. Check the mail configuration and try again."}, status=503)
+    if sent != 1:
+        return JsonResponse({"detail": "The reset email could not be sent. Check the mail configuration and try again."}, status=503)
+
+    reset_request.status = CmsPasswordResetRequest.Status.APPROVED
+    reset_request.reviewed_by = request.user
+    reset_request.reviewed_at = timezone.now()
+    reset_request.token_hash = hash_invitation_token(raw_token)
+    reset_request.expires_at = expires_at
+    reset_request.save(update_fields=["status", "reviewed_by", "reviewed_at", "token_hash", "expires_at"])
+    return JsonResponse({"detail": f"A 30-minute reset link was emailed to {reset_request.user.email}."})
+
+
+@csrf_protect
+@require_http_methods(["POST"])
+def cms_password_reset_reject_view(request, reset_id):
+    if not cms_admin_required(request):
+        return JsonResponse({"detail": "Administrator access required."}, status=403)
+    updated = CmsPasswordResetRequest.objects.filter(
+        pk=reset_id,
+        status=CmsPasswordResetRequest.Status.PENDING,
+    ).update(
+        status=CmsPasswordResetRequest.Status.REJECTED,
+        reviewed_by=request.user,
+        reviewed_at=timezone.now(),
+    )
+    if not updated:
+        return JsonResponse({"detail": "Pending password-reset request not found."}, status=404)
+    return JsonResponse({"detail": "The password-reset request was rejected."})
 
 
 def cms_user_payload(user):
@@ -334,6 +491,11 @@ urlpatterns = [
     path("api/csrf/", csrf_token_view, name="csrf-token"),
     path("api/cms/session/", cms_session_view, name="cms-session"),
     path("api/cms/login/", csrf_protect(cms_login_view), name="cms-login"),
+    path("api/cms/password-reset/request/", csrf_protect(cms_password_reset_request_view), name="cms-password-reset-request"),
+    path("api/cms/password-reset/", csrf_protect(cms_password_reset_view), name="cms-password-reset"),
+    path("api/cms/password-reset/requests/", cms_password_reset_requests_view, name="cms-password-reset-requests"),
+    path("api/cms/password-reset/requests/<int:reset_id>/approve/", cms_password_reset_approve_view, name="cms-password-reset-approve"),
+    path("api/cms/password-reset/requests/<int:reset_id>/reject/", cms_password_reset_reject_view, name="cms-password-reset-reject"),
     path("api/cms/activate/", csrf_protect(cms_activate_account_view), name="cms-activate"),
     path("api/cms/accounts/", cms_accounts_view, name="cms-accounts"),
     path("api/cms/accounts/<int:user_id>/", cms_account_detail_view, name="cms-account-detail"),

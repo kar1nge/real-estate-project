@@ -53,6 +53,7 @@ export default function CmsLogin() {
           {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
           <button disabled={submitting} className="w-full rounded-md bg-[#232323] px-4 py-3 text-sm font-medium text-white hover:bg-[#3C3C3C] disabled:opacity-60">{submitting ? "Signing in…" : "Sign in"}</button>
         </form>
+        <Link to="/manage/forgot-password" className="mt-5 inline-block text-sm text-[#666] underline underline-offset-4">Forgot password?</Link>
         <Link to="/" className="mt-6 inline-block text-sm text-[#666] underline underline-offset-4">Return to website</Link>
       </section>
     </main>

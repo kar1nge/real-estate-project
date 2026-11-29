@@ -165,11 +165,11 @@ def frontend_index(request):
         "/manage", "/manage/login", "/manage/activate",
         "/manage/company-settings", "/manage/hero", "/manage/properties",
         "/manage/content", "/manage/employees", "/manage/my-account",
-        "/manage/accounts",
+        "/manage/accounts", "/manage/forgot-password",
         "/manage/site-visits",
         "/manage/visitor-questions",
     }
-    is_known_path = path in known_paths or bool(re.fullmatch(r"/activate/[^/]+", path))
+    is_known_path = path in known_paths or bool(re.fullmatch(r"/activate/[^/]+", path)) or bool(re.fullmatch(r"/manage/reset-password/[^/]+", path))
 
     if not is_known_path:
         if property_match:

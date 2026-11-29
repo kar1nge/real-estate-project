@@ -28,6 +28,13 @@ export interface CmsAccount {
   claimed: boolean;
 }
 
+export interface CmsPasswordResetRequest {
+  id: number;
+  username: string;
+  email: string;
+  requested_at: string;
+}
+
 export interface CmsMyAccount {
   username: string;
   first_name: string;
@@ -74,6 +81,33 @@ export async function signOutCms(): Promise<void> {
     headers: { "X-CSRFToken": csrfToken },
   });
   if (!response.ok) throw new Error("Could not sign out. Please try again.");
+}
+
+export function requestCmsPasswordReset(email: string): Promise<{ detail: string }> {
+  return protectedRequest("cms/password-reset/request/", {
+    method: "POST",
+    body: JSON.stringify({ email }),
+  });
+}
+
+export function resetCmsPassword(token: string, password: string, confirmPassword: string): Promise<{ detail: string }> {
+  return protectedRequest("cms/password-reset/", {
+    method: "POST",
+    body: JSON.stringify({ token, password, confirm_password: confirmPassword }),
+  });
+}
+
+export async function listCmsPasswordResetRequests(): Promise<CmsPasswordResetRequest[]> {
+  const data = await protectedRequest<{ results: CmsPasswordResetRequest[] }>("cms/password-reset/requests/");
+  return data.results;
+}
+
+export function approveCmsPasswordReset(id: number): Promise<{ detail: string }> {
+  return protectedRequest(`cms/password-reset/requests/${id}/approve/`, { method: "POST", body: JSON.stringify({}) });
+}
+
+export function rejectCmsPasswordReset(id: number): Promise<{ detail: string }> {
+  return protectedRequest(`cms/password-reset/requests/${id}/reject/`, { method: "POST", body: JSON.stringify({}) });
 }
 
 async function protectedRequest<T>(path: string, init: RequestInit = {}): Promise<T> {

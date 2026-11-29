@@ -315,6 +315,11 @@ if not DEBUG:
     SECURE_CONTENT_TYPE_NOSNIFF = True
     X_FRAME_OPTIONS = "DENY"
 
+# CMS sessions are browser-session cookies and expire after eight hours even
+# if the browser remains open. This avoids long-lived remembered CMS logins.
+SESSION_EXPIRE_AT_BROWSER_CLOSE = True
+SESSION_COOKIE_AGE = 8 * 60 * 60
+
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": [
         "rest_framework.authentication.SessionAuthentication",
@@ -335,6 +340,7 @@ REST_FRAMEWORK = {
         "inquiry_creation": os.getenv("INQUIRY_THROTTLE_RATE", "10/hour"),
         "site_visit_booking": os.getenv("SITE_VISIT_THROTTLE_RATE", "10/hour"),
         "cms_login": os.getenv("CMS_LOGIN_THROTTLE_RATE", "5/minute"),
+        "cms_password_reset": os.getenv("CMS_PASSWORD_RESET_THROTTLE_RATE", "5/hour"),
     },
 
     "DEFAULT_SCHEMA_CLASS":

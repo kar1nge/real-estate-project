@@ -24,6 +24,7 @@ const ManagementHome = lazy(() => import("./cms/pages/ManagementHome"));
 const CmsLogin = lazy(() => import("./cms/pages/CmsLogin"));
 const CmsLayout = lazy(() => import("./cms/components/CmsLayout"));
 const CmsActivateAccount = lazy(() => import("./cms/pages/CmsActivateAccount"));
+const CmsPasswordReset = lazy(() => import("./cms/pages/CmsPasswordReset"));
 const CmsAccounts = lazy(() => import("./cms/pages/CmsAccounts"));
 const EmployeeManagement = lazy(() => import("./cms/pages/EmployeeManagement"));
 const MyAccount = lazy(() => import("./cms/pages/MyAccount"));
@@ -52,6 +53,8 @@ function App() {
 
           {/* CMS access and authenticated management pages */}
           <Route path="/manage/login" element={<CmsLogin />} />
+          <Route path="/manage/forgot-password" element={<CmsPasswordReset />} />
+          <Route path="/manage/reset-password/:token" element={<CmsPasswordReset />} />
           <Route path="/activate/:token" element={<CmsActivateAccount />} />
           <Route path="/manage/activate" element={<CmsActivateAccount />} />
           <Route path="/manage" element={<CmsLayout />}>
