@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { activateCmsAccount } from "../services/cmsAuthService";
+import PasswordInput from "../components/PasswordInput";
 
 export default function CmsActivateAccount() {
   const [params] = useSearchParams();
@@ -39,10 +40,10 @@ export default function CmsActivateAccount() {
         {!token ? <p role="alert" className="mt-6 text-sm text-red-700">This activation link is missing its invitation token. Ask your administrator for a fresh link.</p> : (
           <form onSubmit={handleSubmit} className="mt-7 space-y-5">
             <label className="block text-sm font-medium">New password
-              <input required minLength={10} type="password" autoComplete="new-password" value={password} onChange={(event) => setPassword(event.target.value)} className="mt-2 w-full rounded-md border border-[#D8D3CA] px-3 py-2.5 outline-none focus:border-[#9B7B4B]" />
+              <PasswordInput required minLength={10} autoComplete="new-password" value={password} onChange={(event) => setPassword(event.target.value)} />
             </label>
             <label className="block text-sm font-medium">Confirm password
-              <input required minLength={10} type="password" autoComplete="new-password" value={confirmation} onChange={(event) => setConfirmation(event.target.value)} className="mt-2 w-full rounded-md border border-[#D8D3CA] px-3 py-2.5 outline-none focus:border-[#9B7B4B]" />
+              <PasswordInput required minLength={10} autoComplete="new-password" value={confirmation} onChange={(event) => setConfirmation(event.target.value)} />
             </label>
             <p className="text-xs text-[#666]">Use at least 10 characters.</p>
             {error && <p role="alert" className="text-sm text-red-700">{error}</p>}

@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { requestCmsPasswordReset, resetCmsPassword } from "../services/cmsAuthService";
+import PasswordInput from "../components/PasswordInput";
 
 export default function CmsPasswordReset() {
   const { token } = useParams();
@@ -47,10 +48,10 @@ export default function CmsPasswordReset() {
           {token ? (
             <>
               <label className="block text-sm font-medium">New password
-                <input required minLength={10} type="password" autoComplete="new-password" value={password} onChange={(event) => setPassword(event.target.value)} className="mt-2 w-full rounded-md border border-[#D8D3CA] px-3 py-2.5 outline-none focus:border-[#9B7B4B]" />
+                <PasswordInput required minLength={10} autoComplete="new-password" value={password} onChange={(event) => setPassword(event.target.value)} />
               </label>
               <label className="block text-sm font-medium">Confirm new password
-                <input required minLength={10} type="password" autoComplete="new-password" value={confirmation} onChange={(event) => setConfirmation(event.target.value)} className="mt-2 w-full rounded-md border border-[#D8D3CA] px-3 py-2.5 outline-none focus:border-[#9B7B4B]" />
+                <PasswordInput required minLength={10} autoComplete="new-password" value={confirmation} onChange={(event) => setConfirmation(event.target.value)} />
               </label>
             </>
           ) : (

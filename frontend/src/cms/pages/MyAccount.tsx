@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { getCmsMyAccount, updateCmsMyAccount, type CmsMyAccount } from "../services/cmsAuthService";
+import PasswordInput from "../components/PasswordInput";
 
 export default function MyAccount() {
   const [account, setAccount] = useState<CmsMyAccount | null>(null);
@@ -80,9 +81,9 @@ export default function MyAccount() {
         <h2 className="font-serif text-2xl">Change password</h2>
         <p className="mt-2 text-sm text-[#666]">Choose a password with at least 10 characters.</p>
         <form onSubmit={changePassword} className="mt-5 space-y-4">
-          <label className="block text-sm font-medium">Current password<input required type="password" autoComplete="current-password" value={currentPassword} onChange={(event) => setCurrentPassword(event.target.value)} className="mt-2 w-full rounded-md border border-[#D8D3CA] px-3 py-2" /></label>
-          <label className="block text-sm font-medium">New password<input required minLength={10} type="password" autoComplete="new-password" value={newPassword} onChange={(event) => setNewPassword(event.target.value)} className="mt-2 w-full rounded-md border border-[#D8D3CA] px-3 py-2" /></label>
-          <label className="block text-sm font-medium">Confirm new password<input required minLength={10} type="password" autoComplete="new-password" value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} className="mt-2 w-full rounded-md border border-[#D8D3CA] px-3 py-2" /></label>
+          <label className="block text-sm font-medium">Current password<PasswordInput required autoComplete="current-password" value={currentPassword} onChange={(event) => setCurrentPassword(event.target.value)} /></label>
+          <label className="block text-sm font-medium">New password<PasswordInput required minLength={10} autoComplete="new-password" value={newPassword} onChange={(event) => setNewPassword(event.target.value)} /></label>
+          <label className="block text-sm font-medium">Confirm new password<PasswordInput required minLength={10} autoComplete="new-password" value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} /></label>
           <button disabled={savingPassword} className="rounded-md bg-[#232323] px-4 py-2.5 text-sm text-white disabled:opacity-60">{savingPassword ? "Updating…" : "Update password"}</button>
         </form>
       </section>

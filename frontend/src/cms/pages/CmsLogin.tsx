@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { getCmsSession, signInCms } from "../services/cmsAuthService";
+import PasswordInput from "../components/PasswordInput";
 
 export default function CmsLogin() {
   const [username, setUsername] = useState("");
@@ -48,13 +49,17 @@ export default function CmsLogin() {
             <input required autoComplete="username" value={username} onChange={(event) => setUsername(event.target.value)} className="mt-2 w-full rounded-md border border-[#D8D3CA] px-3 py-2.5 outline-none focus:border-[#9B7B4B]" />
           </label>
           <label className="block text-sm font-medium">Password
-            <input required type="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} className="mt-2 w-full rounded-md border border-[#D8D3CA] px-3 py-2.5 outline-none focus:border-[#9B7B4B]" />
+            <PasswordInput required autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} />
           </label>
           {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
           <button disabled={submitting} className="w-full rounded-md bg-[#232323] px-4 py-3 text-sm font-medium text-white hover:bg-[#3C3C3C] disabled:opacity-60">{submitting ? "Signing in…" : "Sign in"}</button>
         </form>
-        <Link to="/manage/forgot-password" className="mt-5 inline-block text-sm text-[#666] underline underline-offset-4">Forgot password?</Link>
-        <Link to="/" className="mt-6 inline-block text-sm text-[#666] underline underline-offset-4">Return to website</Link>
+        <div className="mt-5 flex justify-center">
+          <Link to="/manage/forgot-password" className="text-sm text-[#666] underline underline-offset-4">Forgot password?</Link>
+        </div>
+        <div className="mt-6 border-t border-[#E8E5DF] pt-5">
+          <Link to="/" className="flex w-full items-center justify-center rounded-md border border-[#D8D3CA] bg-white px-4 py-3 text-sm font-medium text-[#232323] transition hover:border-[#9B7B4B] hover:bg-[#FAFAF8] focus:outline-none focus:ring-2 focus:ring-[#9B7B4B]">Return to website</Link>
+        </div>
       </section>
     </main>
   );
