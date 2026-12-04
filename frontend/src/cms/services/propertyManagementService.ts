@@ -5,6 +5,12 @@ import type {
 import { API_BASE_URL } from "../../services/apiConfig";
 
 const API_URL = `${API_BASE_URL}properties/manage/`;
+const OPTIONS_API_URL = `${API_BASE_URL}properties/`;
+
+export interface PropertyOption {
+    id: number;
+    name: string;
+}
 
 export interface PropertyManagementData {
     title: string;
@@ -42,6 +48,31 @@ function getCsrfToken(): string {
     return cookie
         ? decodeURIComponent(cookie.split("=")[1])
         : "";
+}
+
+export async function createPropertyOption(
+    kind: "property-types" | "amenities",
+    name: string,
+): Promise<PropertyOption> {
+    const response = await fetch(`${OPTIONS_API_URL}${kind}/`, {
+        method: "POST",
+        credentials: "include",
+        headers: {
+            "Content-Type": "application/json",
+            "X-CSRFToken": getCsrfToken(),
+        },
+        body: JSON.stringify({ name: name.trim() }),
+    });
+    const data = await response.json().catch(() => ({})) as {
+        id?: number;
+        name?: string | string[];
+        detail?: string;
+    };
+    if (!response.ok) {
+        const detail = Array.isArray(data.name) ? data.name[0] : data.name ?? data.detail;
+        throw new Error(detail ?? "Could not add this option.");
+    }
+    return data as PropertyOption;
 }
 
 export async function getPropertiesForManagement(

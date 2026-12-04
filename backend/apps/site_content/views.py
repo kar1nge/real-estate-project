@@ -11,7 +11,7 @@ class SitePageDetailAPIView(generics.RetrieveAPIView):
     lookup_field = "slug"
 
 
-class SitePageManagementListAPIView(generics.ListAPIView):
+class SitePageManagementListAPIView(generics.ListCreateAPIView):
     serializer_class = SitePageSerializer
     permission_classes = [IsAdminUser]
     queryset = SitePage.objects.all()

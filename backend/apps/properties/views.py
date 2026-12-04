@@ -14,7 +14,7 @@ from rest_framework.parsers import (
     MultiPartParser,
     FormParser,
 )
-from rest_framework.permissions import IsAdminUser
+from rest_framework.permissions import AllowAny, IsAdminUser
 from rest_framework.response import Response
 
 from .models import (
@@ -165,10 +165,13 @@ class LocationListAPIView(generics.ListAPIView):
     )
 
 
-class PropertyTypeListAPIView(generics.ListAPIView):
+class PropertyTypeListAPIView(generics.ListCreateAPIView):
     queryset = PropertyType.objects.all()
 
     serializer_class = PropertyTypeSerializer
+
+    def get_permissions(self):
+        return [AllowAny()] if self.request.method == "GET" else [IsAdminUser()]
 
 
 class PropertyStatusListAPIView(generics.ListAPIView):
@@ -177,10 +180,13 @@ class PropertyStatusListAPIView(generics.ListAPIView):
     serializer_class = PropertyStatusSerializer
 
 
-class AmenityListAPIView(generics.ListAPIView):
+class AmenityListAPIView(generics.ListCreateAPIView):
     queryset = Amenity.objects.all()
 
     serializer_class = AmenitySerializer
+
+    def get_permissions(self):
+        return [AllowAny()] if self.request.method == "GET" else [IsAdminUser()]
 
 
 class VirtualTourDetailAPIView(generics.RetrieveAPIView):

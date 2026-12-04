@@ -9,6 +9,7 @@ import {
   updateProperty,
   uploadPropertyImage,
   updatePropertyImage,
+  createPropertyOption,
   type PropertyManagementData,
   type PaginatedProperties,
 } from "../services/propertyManagementService";
@@ -105,6 +106,11 @@ function PropertyManagement() {
   const [imageUploading, setImageUploading] = useState(false);
   const [imageUpdatingId, setImageUpdatingId] = useState<number | null>(null);
   const [imageError, setImageError] = useState<string | null>(null);
+  const [pendingImages, setPendingImages] = useState<File[]>([]);
+  const [optionEditor, setOptionEditor] = useState<"type" | "amenity" | null>(null);
+  const [optionName, setOptionName] = useState("");
+  const [optionSaving, setOptionSaving] = useState(false);
+  const [optionError, setOptionError] = useState("");
 
   const loadProperties = async (page = currentPage) => {
     try {
@@ -313,6 +319,9 @@ function PropertyManagement() {
     setSaveError("");
     setSuccessMessage("");
     setImageError(null);
+    setPendingImages([]);
+    setOptionEditor(null);
+    setOptionError("");
     setActiveSection("basic");
     setSimilarPropertySearch("");
   };
@@ -324,6 +333,9 @@ function PropertyManagement() {
     setSaveError("");
     setSuccessMessage("");
     setImageError(null);
+    setPendingImages([]);
+    setOptionEditor(null);
+    setOptionError("");
     setActiveSection("basic");
     setSimilarPropertySearch("");
   };
@@ -382,6 +394,65 @@ function PropertyManagement() {
       ...current,
       [field]: value,
     }));
+  };
+
+  const handleCreateOption = async (kind: "type" | "amenity") => {
+    const name = optionName.trim();
+    if (!name) {
+      setOptionError("Enter a name first.");
+      return;
+    }
+
+    setOptionSaving(true);
+    setOptionError("");
+    try {
+      const option = await createPropertyOption(
+        kind === "type" ? "property-types" : "amenities",
+        name,
+      );
+      if (kind === "type") {
+        setPropertyTypes((current) =>
+          [...current, option].sort((a, b) => a.name.localeCompare(b.name)),
+        );
+        updateForm("property_type", option.id);
+      } else {
+        setAmenities((current) =>
+          [...current, option].sort((a, b) => a.name.localeCompare(b.name)),
+        );
+        setForm((current) => ({
+          ...current,
+          amenities: [...new Set([...current.amenities, option.id])],
+        }));
+      }
+      setOptionName("");
+      setOptionEditor(null);
+    } catch (reason) {
+      setOptionError(
+        reason instanceof Error ? reason.message : "Could not add this option.",
+      );
+    } finally {
+      setOptionSaving(false);
+    }
+  };
+
+  const handleQueuePropertyImages = (files: File[]) => {
+    if (!files.length) return;
+    setPendingImages((current) => {
+      const existing = new Set(
+        current.map((file) => `${file.name}:${file.size}:${file.lastModified}`),
+      );
+      return [
+        ...current,
+        ...files.filter((file) => {
+          const key = `${file.name}:${file.size}:${file.lastModified}`;
+          if (existing.has(key)) return false;
+          existing.add(key);
+          return true;
+        }),
+      ];
+    });
+    setImageError(null);
+    setSaveError("");
   };
 
   const toggleAmenity = (amenityId: number) => {
@@ -496,82 +567,80 @@ function PropertyManagement() {
         setSuccessMessage("Property updated successfully.");
         await loadProperties();
       } else {
-        const createdProperty = await createProperty(payload);
-
-        setSuccessMessage(
-          "Property created successfully. You can now add its images.",
-        );
-
-        await loadProperties();
-
+        const queuedImages = [...pendingImages];
+        const createPayload: PropertyManagementData = queuedImages.length
+          ? { ...payload, publication_status: "draft", featured: false, homepage_order: null }
+          : payload;
+        const createdProperty = await createProperty(createPayload);
         setShowCreateForm(false);
         setEditingPropertyId(createdProperty.id);
         setActiveSection("gallery");
+        setCurrentPage(1);
+        await loadProperties(1);
+
+        if (queuedImages.length) {
+          setImageUploading(true);
+          const failedImages: File[] = [];
+          for (const file of queuedImages) {
+            try {
+              await uploadPropertyImage(createdProperty.id, file);
+            } catch {
+              failedImages.push(file);
+            }
+          }
+          setPendingImages(failedImages);
+          if (failedImages.length) {
+            setImageError(`${failedImages.length} image${failedImages.length === 1 ? "" : "s"} could not upload. Retry below; the property remains a draft.`);
+            setSuccessMessage("Property saved as a draft.");
+            await loadProperties(1);
+            return;
+          }
+          setPendingImages([]);
+          if (payload.publication_status === "published") {
+            await updateProperty(createdProperty.id, payload);
+          }
+          setSuccessMessage(`Property and ${queuedImages.length} image${queuedImages.length === 1 ? "" : "s"} saved successfully.`);
+        } else {
+          setSuccessMessage("Property created successfully.");
+        }
+        await loadProperties(1);
       }
-    } catch {
+    } catch (reason) {
       setSaveError(
         editingPropertyId !== null
-          ? "Unable to update this property."
-          : "Unable to create this property.",
-      );
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  const handleCreatePropertyWithImage = async (file: File) => {
-    const validationError = validateForm();
-    if (validationError) {
-      setSaveError(validationError);
-      setImageError("Complete the required property details before adding its first image.");
-      return;
-    }
-
-    setSaving(true);
-    setImageUploading(true);
-    setSaveError("");
-    setImageError(null);
-    setSuccessMessage("");
-
-    let imageUploaded = false;
-    try {
-      const intendedPayload = buildPayload();
-      const draftPayload: PropertyManagementData = {
-        ...intendedPayload,
-        publication_status: "draft",
-        featured: false,
-        homepage_order: null,
-      };
-      const createdProperty = await createProperty(draftPayload);
-
-      setEditingPropertyId(createdProperty.id);
-      setShowCreateForm(false);
-      setActiveSection("gallery");
-      setCurrentPage(1);
-      setSuccessMessage("Saved as a draft. Uploading the first image...");
-      await loadProperties(1);
-
-      await uploadPropertyImage(createdProperty.id, file);
-      imageUploaded = true;
-
-      if (intendedPayload.publication_status === "published") {
-        await updateProperty(createdProperty.id, intendedPayload);
-      }
-
-      await loadProperties(1);
-      setSuccessMessage("Property and image saved successfully.");
-    } catch (error) {
-      setImageError(
-        imageUploaded
-          ? "The image uploaded, but the property could not be published. It remains a draft; save your changes to try again."
-          : error instanceof Error
-            ? `${error.message} The property remains a draft.`
-            : "The property image could not be uploaded. The property remains a draft.",
+          ? reason instanceof Error ? reason.message : "Unable to update this property."
+          : reason instanceof Error ? reason.message : "Unable to create this property.",
       );
     } finally {
       setSaving(false);
       setImageUploading(false);
     }
+  };
+
+  const handleCreatePropertyWithImage = (files: File[]) => {
+    handleQueuePropertyImages(files);
+  };
+
+  const handleRetryQueuedImages = async (propertyId: number) => {
+    if (!pendingImages.length || imageUploading) return;
+    setImageUploading(true);
+    setImageError(null);
+    const failedImages: File[] = [];
+    for (const file of pendingImages) {
+      try {
+        await uploadPropertyImage(propertyId, file);
+      } catch {
+        failedImages.push(file);
+      }
+    }
+    setPendingImages(failedImages);
+    await loadProperties(1);
+    if (failedImages.length) {
+      setImageError(`${failedImages.length} image${failedImages.length === 1 ? "" : "s"} still could not upload. Try again.`);
+    } else {
+      setSuccessMessage("All selected images uploaded. The property is still a draft; publish it when ready.");
+    }
+    setImageUploading(false);
   };
 
   const toggleSection = (section: string) => {
@@ -740,11 +809,21 @@ function PropertyManagement() {
 
           {activeSection === "details" && (
             <div className="grid gap-4 px-5 pb-6 sm:grid-cols-2 lg:grid-cols-3 sm:px-7">
-              <label>
-                <span className="mb-1.5 block text-xs font-medium text-[#4A4A4A]">
-                  Property type
-                </span>
-
+              <div>
+                <div className="mb-1.5 flex items-center justify-between gap-2">
+                  <span className="text-xs font-medium text-[#4A4A4A]">Property type</span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setOptionEditor((current) => current === "type" ? null : "type");
+                      setOptionName("");
+                      setOptionError("");
+                    }}
+                    className="text-[11px] font-medium text-[#9B7B4B] underline underline-offset-2"
+                  >
+                    + Add type
+                  </button>
+                </div>
                 <select
                   value={form.property_type}
                   onChange={(event) =>
@@ -763,7 +842,30 @@ function PropertyManagement() {
                     </option>
                   ))}
                 </select>
-              </label>
+                {optionEditor === "type" && (
+                  <div className="mt-2 rounded-sm border border-[#ECE9E3] bg-[#FAFAF8] p-3">
+                    <div className="flex gap-2">
+                      <input
+                        value={optionName}
+                        onChange={(event) => setOptionName(event.target.value)}
+                        onKeyDown={(event) => {
+                          if (event.key === "Enter") {
+                            event.preventDefault();
+                            void handleCreateOption("type");
+                          }
+                        }}
+                        maxLength={100}
+                        placeholder="New property type"
+                        className={inputClass}
+                      />
+                      <button type="button" onClick={() => void handleCreateOption("type")} disabled={optionSaving} className="shrink-0 rounded-sm bg-[#232323] px-3 text-xs text-white disabled:opacity-50">
+                        {optionSaving ? "Adding…" : "Add"}
+                      </button>
+                    </div>
+                    {optionError && <p role="alert" className="mt-2 text-xs text-red-700">{optionError}</p>}
+                  </div>
+                )}
+              </div>
 
               <label>
                 <span className="mb-1.5 block text-xs font-medium text-[#4A4A4A]">
@@ -942,6 +1044,43 @@ function PropertyManagement() {
 
           {activeSection === "amenities" && (
             <div className="px-5 pb-6 sm:px-7">
+              <div className="mb-3 flex items-center justify-between gap-2">
+                <p className="text-xs text-[#77736C]">Choose every feature that applies.</p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setOptionEditor((current) => current === "amenity" ? null : "amenity");
+                    setOptionName("");
+                    setOptionError("");
+                  }}
+                  className="text-[11px] font-medium text-[#9B7B4B] underline underline-offset-2"
+                >
+                  + Add amenity
+                </button>
+              </div>
+              {optionEditor === "amenity" && (
+                <div className="mb-4 rounded-sm border border-[#ECE9E3] bg-[#FAFAF8] p-3">
+                  <div className="flex gap-2">
+                    <input
+                      value={optionName}
+                      onChange={(event) => setOptionName(event.target.value)}
+                      onKeyDown={(event) => {
+                        if (event.key === "Enter") {
+                          event.preventDefault();
+                          void handleCreateOption("amenity");
+                        }
+                      }}
+                      maxLength={100}
+                      placeholder="New amenity"
+                      className={inputClass}
+                    />
+                    <button type="button" onClick={() => void handleCreateOption("amenity")} disabled={optionSaving} className="shrink-0 rounded-sm bg-[#232323] px-3 text-xs text-white disabled:opacity-50">
+                      {optionSaving ? "Adding…" : "Add"}
+                    </button>
+                  </div>
+                  {optionError && <p role="alert" className="mt-2 text-xs text-red-700">{optionError}</p>}
+                </div>
+              )}
               {loadingOptions ? (
                 <p className="text-sm text-[#77736C]">Loading amenities...</p>
               ) : (
@@ -1103,7 +1242,7 @@ function PropertyManagement() {
                   </p>
                   {showCreateForm && (
                     <p className="mt-1 text-xs leading-5 text-[#9A978F]">
-                      Adding the first image will save this listing as a draft before uploading.
+                      Choose images now. They will upload automatically when you save the property.
                     </p>
                   )}
                 </div>
@@ -1114,21 +1253,22 @@ function PropertyManagement() {
                       imageUploading || saving ? "pointer-events-none opacity-60" : ""
                     }`}
                   >
-                    {imageUploading ? "Saving and uploading..." : "Add Image"}
+                    {imageUploading ? "Uploading..." : showCreateForm ? "Choose Images" : "Add Image"}
 
                     <input
                       type="file"
                       accept="image/*"
+                      multiple={showCreateForm}
                       className="hidden"
                       disabled={imageUploading || saving}
                       onChange={(event) => {
-                        const file = event.target.files?.[0];
+                        const files = Array.from(event.target.files ?? []);
 
-                        if (file) {
+                        if (files.length) {
                           if (currentEditingProperty) {
-                            handleImageUpload(currentEditingProperty.id, file);
+                            handleImageUpload(currentEditingProperty.id, files[0]);
                           } else if (showCreateForm) {
-                            handleCreatePropertyWithImage(file);
+                            handleCreatePropertyWithImage(files);
                           }
                         }
 
@@ -1138,6 +1278,41 @@ function PropertyManagement() {
                   </label>
                 )}
               </div>
+
+              {pendingImages.length > 0 && (
+                <div className="mb-5 rounded-sm border border-[#ECE9E3] bg-white p-4">
+                  <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                    <p className="text-xs font-medium text-[#4A4A4A]">
+                      {pendingImages.length} image{pendingImages.length === 1 ? "" : "s"} selected
+                    </p>
+                    {currentEditingProperty && (
+                      <button
+                        type="button"
+                        onClick={() => void handleRetryQueuedImages(currentEditingProperty.id)}
+                        disabled={imageUploading || saving}
+                        className="text-xs font-medium text-[#9B7B4B] underline underline-offset-2 disabled:opacity-50"
+                      >
+                        {imageUploading ? "Uploading…" : "Upload selected images"}
+                      </button>
+                    )}
+                  </div>
+                  <ul className="space-y-2">
+                    {pendingImages.map((file, index) => (
+                      <li key={`${file.name}:${file.size}:${file.lastModified}`} className="flex items-center justify-between gap-3 text-xs text-[#77736C]">
+                        <span className="min-w-0 truncate">{file.name}</span>
+                        <button
+                          type="button"
+                          onClick={() => setPendingImages((current) => current.filter((_, itemIndex) => itemIndex !== index))}
+                          disabled={saving || imageUploading}
+                          className="shrink-0 text-[#9A5F50] underline underline-offset-2 disabled:opacity-50"
+                        >
+                          Remove
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
 
               {currentEditingProperty?.images &&
               currentEditingProperty.images.length > 0 ? (

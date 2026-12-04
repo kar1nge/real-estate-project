@@ -84,11 +84,30 @@ def cms_login_throttle_scope(view_function):
 @api_view(["POST"])
 @throttle_classes([ScopedRateThrottle])
 def cms_login_view(request):
-    user = authenticate(
-        request,
-        username=str(request.data.get("username", "")).strip(),
-        password=str(request.data.get("password", "")),
-    )
+    identifier = str(request.data.get("username", "")).strip()
+    password = str(request.data.get("password", ""))
+    user = None
+    email_matches = []
+    if "@" in identifier:
+        email_matches = list(
+            get_user_model().objects.filter(
+                email__iexact=identifier,
+                is_active=True,
+                is_staff=True,
+            ).order_by("pk")[:2]
+        )
+        if len(email_matches) == 1:
+            user = authenticate(
+                request,
+                username=email_matches[0].get_username(),
+                password=password,
+            )
+    if not email_matches:
+        user = authenticate(
+            request,
+            username=identifier,
+            password=password,
+        )
     if user is None or not user.is_active or not user.is_staff:
         return Response({"detail": "Invalid username or password."}, status=401)
     login(request, user)

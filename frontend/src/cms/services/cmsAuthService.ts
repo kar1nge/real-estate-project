@@ -60,13 +60,13 @@ async function getCsrfToken(): Promise<string> {
 
 export const getCmsCsrfToken = getCsrfToken;
 
-export async function signInCms(username: string, password: string): Promise<CmsUser> {
+export async function signInCms(usernameOrEmail: string, password: string): Promise<CmsUser> {
   const csrfToken = await getCsrfToken();
   const response = await fetch(LOGIN_URL, {
     method: "POST",
     credentials: "include",
     headers: { "Content-Type": "application/json", "X-CSRFToken": csrfToken },
-    body: JSON.stringify({ username, password }),
+    body: JSON.stringify({ username: usernameOrEmail, password }),
   });
   const data = await response.json().catch(() => ({})) as { user?: CmsUser; detail?: string };
   if (!response.ok || !data.user) throw new Error(data.detail ?? "Sign-in failed.");

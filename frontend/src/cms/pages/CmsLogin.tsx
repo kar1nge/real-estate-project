@@ -4,7 +4,7 @@ import { getCmsSession, signInCms } from "../services/cmsAuthService";
 import PasswordInput from "../components/PasswordInput";
 
 export default function CmsLogin() {
-  const [username, setUsername] = useState("");
+  const [usernameOrEmail, setUsernameOrEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -28,7 +28,7 @@ export default function CmsLogin() {
     setError("");
     setSubmitting(true);
     try {
-      await signInCms(username, password);
+      await signInCms(usernameOrEmail, password);
       navigate(from, { replace: true });
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Sign-in failed.");
@@ -45,8 +45,8 @@ export default function CmsLogin() {
         <h1 className="font-serif text-3xl">Sign in to the CMS</h1>
         <p className="mt-2 text-sm leading-6 text-[#666]">Use your staff account to manage the website.</p>
         <form onSubmit={handleSubmit} className="mt-7 space-y-5">
-          <label className="block text-sm font-medium">Username
-            <input required autoComplete="username" value={username} onChange={(event) => setUsername(event.target.value)} className="mt-2 w-full rounded-md border border-[#D8D3CA] px-3 py-2.5 outline-none focus:border-[#9B7B4B]" />
+          <label className="block text-sm font-medium">Username or email
+            <input required autoComplete="username" value={usernameOrEmail} onChange={(event) => setUsernameOrEmail(event.target.value)} className="mt-2 w-full rounded-md border border-[#D8D3CA] px-3 py-2.5 outline-none focus:border-[#9B7B4B]" />
           </label>
           <label className="block text-sm font-medium">Password
             <PasswordInput required autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} />

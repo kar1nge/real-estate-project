@@ -179,6 +179,9 @@ function WebsiteContentManagement() {
       ),
     [records],
   );
+  const availablePageOptions = (schemas.pages[0].options ?? []).filter(
+    ([slug]) => !records.some((record) => record.slug === slug),
+  );
   function edit(record: ManagedRecord) {
     setEditing(record[identityField[section]] as number | string);
     setForm({ ...defaults[section], ...record });
@@ -190,10 +193,13 @@ function WebsiteContentManagement() {
   function startNew() {
     setEditing(undefined);
     const initial = { ...defaults[section] };
-    if (section === "pages" && records.length)
-      initial.slug = String(
-        records.find((record) => record.slug === "about")?.slug ?? "about",
-      );
+    if (section === "pages") {
+      const nextPage = availablePageOptions[0];
+      if (nextPage) {
+        initial.slug = nextPage[0];
+        initial.title = nextPage[1];
+      }
+    }
     setForm(initial);
     setPolicySectionEditorOpen(false);
     setPolicySectionIndex(null);
@@ -201,7 +207,18 @@ function WebsiteContentManagement() {
     setError("");
   }
   function change(name: string, value: RecordValue) {
-    setForm((current) => ({ ...current, [name]: value }));
+    setForm((current) => {
+      const next = { ...current, [name]: value };
+      if (section === "pages" && name === "slug" && editing === undefined) {
+        const pageOptions = schemas.pages[0].options ?? [];
+        const previousTitle = pageOptions.find(([slug]) => slug === current.slug)?.[1];
+        const nextTitle = pageOptions.find(([slug]) => slug === value)?.[1];
+        if (nextTitle && (!String(current.title ?? "").trim() || current.title === previousTitle)) {
+          next.title = nextTitle;
+        }
+      }
+      return next;
+    });
   }
   const policySections = Array.isArray(form.sections)
     ? (form.sections as PolicySection[])
@@ -230,8 +247,8 @@ function WebsiteContentManagement() {
       setError("Enter both a section title and its body.");
       return;
     }
-    if (editing === undefined) {
-      setError("Select the existing Privacy Policy or Terms page first.");
+    if (editing === undefined && !String(form.title ?? "").trim()) {
+      setError("Enter the page title before saving its first section.");
       return;
     }
 
@@ -245,9 +262,10 @@ function WebsiteContentManagement() {
     setError("");
     setMessage("");
     try {
-      await saveManaged(managementPaths.pages, payload, String(form.slug));
+      await saveManaged(managementPaths.pages, payload, editing);
       setForm(payload);
       setRecords(await listManaged(managementPaths.pages));
+      setEditing(String(form.slug));
       setPolicySectionEditorOpen(false);
       setPolicySectionIndex(null);
       setMessage("Section saved to the website.");
@@ -267,6 +285,13 @@ function WebsiteContentManagement() {
     try {
       const payload = { ...form };
       if (payload.property === "") delete payload.property;
+      if (
+        section === "pages" &&
+        editing === undefined &&
+        records.some((record) => record.slug === payload.slug)
+      ) {
+        throw new Error("That page already exists. Select it from the list to edit it.");
+      }
       await saveManaged(managementPaths[section], payload, editing);
       setMessage("Saved. The public website will show the updated content.");
       await load(section);
@@ -353,13 +378,13 @@ function WebsiteContentManagement() {
               <h2 className="font-serif text-2xl">
                 Current {tabs.find(([key]) => key === section)?.[1]}
               </h2>
-              {section !== "pages" && (
+              {(section !== "pages" || availablePageOptions.length > 0) && (
                 <button
                   type="button"
                   onClick={startNew}
                   className="rounded-full bg-[#232323] px-4 py-2 text-xs font-medium text-white"
                 >
-                  Add new
+                  {section === "pages" ? "Add page" : "Add new"}
                 </button>
               )}
             </div>
@@ -413,7 +438,7 @@ function WebsiteContentManagement() {
                 {editing !== undefined
                   ? "Edit entry"
                   : section === "pages"
-                    ? "Select a page to edit"
+                    ? availablePageOptions.length ? "Add a page" : "Select a page to edit"
                     : "Add an entry"}
               </h2>
               {editing !== undefined && (
@@ -479,7 +504,10 @@ function WebsiteContentManagement() {
                           }
                           className="mt-1.5 w-full rounded-lg border border-[#DAD6CF] bg-white px-3 py-2.5 text-sm text-[#232323] outline-none focus:border-[#C5A572]"
                         >
-                          {field.options?.map(([value, label]) => (
+                          {(field.name === "slug" && section === "pages" && editing === undefined
+                            ? availablePageOptions
+                            : field.options ?? []
+                          ).map(([value, label]) => (
                             <option key={value} value={value}>
                               {label}
                             </option>
@@ -600,7 +628,8 @@ function WebsiteContentManagement() {
             <button
               type="submit"
               disabled={
-                saving || (section === "pages" && editing === undefined)
+                saving ||
+                (section === "pages" && editing === undefined && records.some((record) => record.slug === form.slug))
               }
               className="mt-6 rounded-full bg-[#232323] px-6 py-3 text-sm font-medium text-white transition hover:bg-[#403B34] disabled:cursor-not-allowed disabled:opacity-50"
             >
