@@ -8,7 +8,7 @@ function CallToAction() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.3 }}
                 transition={{ duration: 0.7, ease: "easeOut" }}
-                className="relative mx-auto max-w-[1800px] overflow-hidden rounded-[clamp(1.5rem,3vw,1.75rem)] bg-black px-[clamp(1.25rem,4vw,3rem)] py-[clamp(2rem,4vw,3rem)] text-white"
+                className="relative mx-auto max-w-[1800px] overflow-hidden rounded-[clamp(1.5rem,3vw,1.75rem)] bg-[#18352F] px-[clamp(1.25rem,4vw,3rem)] py-[clamp(2rem,4vw,3rem)] text-white"
             >
                 <div className="relative z-10 flex flex-col gap-[clamp(2rem,4vw,3rem)] md:flex-row md:items-center md:justify-between">
 

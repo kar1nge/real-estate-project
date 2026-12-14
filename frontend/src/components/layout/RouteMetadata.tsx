@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 import { getProperty } from "../../services/propertyService";
+import { getBlogPost } from "../../services/blogService";
 
 const pageMetadata: Record<string, { title: string; description: string }> = {
   "/": {
@@ -39,6 +40,10 @@ const pageMetadata: Record<string, { title: string; description: string }> = {
     title: "Terms and Conditions | NduKaWa Properties",
     description: "Read the NduKaWa Properties website terms and conditions.",
   },
+  "/blog": {
+    title: "Property Insights & Guides | NduKaWa Properties",
+    description: "Practical real estate guides, property market insights, and advice for buyers and homeowners in Kenya.",
+  },
 };
 
 function setMeta(attribute: "name" | "property", key: string, content: string) {
@@ -55,12 +60,14 @@ export default function RouteMetadata() {
   const { pathname } = useLocation();
   const normalizedPath = pathname === "/" ? "/" : pathname.replace(/\/+$/, "");
   const slug = normalizedPath.match(/^\/properties\/([^/]+)$/)?.[1];
+  const blogSlug = normalizedPath.match(/^\/blog\/([^/]+)$/)?.[1];
 
   useEffect(() => {
     let active = true;
     const isCms = normalizedPath.startsWith("/manage") || normalizedPath.startsWith("/activate/");
     const isPropertyDetails = Boolean(slug);
-    const isNotFound = !pageMetadata[normalizedPath] && !isPropertyDetails && !isCms;
+    const isBlogDetails = Boolean(blogSlug);
+    const isNotFound = !pageMetadata[normalizedPath] && !isPropertyDetails && !isBlogDetails && !isCms;
     const metadata = pageMetadata[normalizedPath] ?? (isCms
       ? {
           title: "Website Management | NduKaWa Properties",
@@ -70,6 +77,11 @@ export default function RouteMetadata() {
       ? {
           title: "Property Details | NduKaWa Properties",
           description: "View property details, photos, location, and viewing information from NduKaWa Properties.",
+        }
+      : isBlogDetails
+      ? {
+          title: "Property Insights | NduKaWa Properties",
+          description: "Property and real estate guides from NduKaWa Properties.",
         }
       : {
           title: "Page Not Found | NduKaWa Properties",
@@ -112,8 +124,21 @@ export default function RouteMetadata() {
         setMeta("name", "twitter:description", description);
       }).catch(() => undefined);
     }
+    if (isBlogDetails && blogSlug) {
+      getBlogPost(blogSlug).then((post) => {
+        if (!active) return;
+        const title = post.seo_title || `${post.title} | NduKaWa Properties`;
+        const description = post.seo_description || post.excerpt;
+        document.title = title;
+        setMeta("name", "description", description);
+        setMeta("property", "og:title", title);
+        setMeta("property", "og:description", description);
+        setMeta("property", "og:type", "article");
+        if (post.cover_image) setMeta("property", "og:image", post.cover_image);
+      }).catch(() => undefined);
+    }
     return () => { active = false; };
-  }, [normalizedPath, slug]);
+  }, [normalizedPath, slug, blogSlug]);
 
   return null;
 }

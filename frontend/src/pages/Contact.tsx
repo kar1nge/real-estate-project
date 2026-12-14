@@ -98,7 +98,7 @@ function Contact() {
 
             <main>
                 {/* Hero */}
-                <section className="relative overflow-hidden border-b border-black/5 bg-[#232323] px-[clamp(1rem,4vw,2.5rem)] py-[clamp(6rem,12vw,9rem)] text-white">
+                <section className="relative overflow-hidden border-b border-black/5 bg-[#18352F] px-[clamp(1rem,4vw,2.5rem)] py-[clamp(6rem,12vw,9rem)] text-white">
                     <div className="mx-auto w-full max-w-7xl">
                         <motion.div
                             initial={{ opacity: 0, y: 24 }}
@@ -157,7 +157,7 @@ function Contact() {
                                 <div className="mt-9 flex flex-wrap gap-3">
                                     <Link
                                         to="/inquiry"
-                                        className="group inline-flex items-center gap-3 rounded-full bg-[#232323] px-6 py-3.5 text-sm text-white transition-all duration-300 hover:bg-[#C5A572]"
+                                        className="group inline-flex items-center gap-3 rounded-full bg-[#18352F] px-6 py-3.5 text-sm text-white transition-all duration-300 hover:bg-[#C5A572]"
                                     >
                                         Send an Inquiry
                                         <FiArrowRight className="transition-transform duration-300 group-hover:translate-x-1" />
@@ -315,7 +315,7 @@ function Contact() {
                         </div>
 
                         {/* Map */}
-                        <div className="flex flex-col justify-between rounded-2xl bg-[#232323] p-7 text-white">
+                        <div className="flex flex-col justify-between rounded-2xl bg-[#18352F] p-7 text-white">
                             <div>
                                 <div className="flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-[#C5A572]">
                                     <FaLocationDot />
@@ -366,7 +366,7 @@ function Contact() {
                         <div className="mt-8 flex flex-wrap justify-center gap-3">
                             <Link
                                 to="/properties"
-                                className="group inline-flex items-center gap-3 rounded-full bg-[#232323] px-7 py-4 text-sm text-white transition-all duration-300 hover:bg-[#C5A572]"
+                                className="group inline-flex items-center gap-3 rounded-full bg-[#18352F] px-7 py-4 text-sm text-white transition-all duration-300 hover:bg-[#C5A572]"
                             >
                                 Explore Properties
                                 <FiArrowRight className="transition-transform duration-300 group-hover:translate-x-1" />

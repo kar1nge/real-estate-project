@@ -11,6 +11,7 @@ const links = [
   { label: "Employees", to: "/manage/employees" },
   { label: "Site Visits", to: "/manage/site-visits" },
   { label: "Hero Slides", to: "/manage/hero" },
+  { label: "Blog & Insights", to: "/manage/blog" },
 ];
 
 export default function CmsLayout() {

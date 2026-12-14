@@ -88,6 +88,7 @@ INSTALLED_APPS = [
     'apps.site_statistics',
     'apps.site_content',
     'apps.cms_accounts',
+    'apps.blog',
 ]
 
 MIDDLEWARE = [

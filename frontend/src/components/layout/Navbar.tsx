@@ -153,6 +153,7 @@ function Navbar() {
                     {[
                         { label: "Home", to: "/" },
                         { label: "Properties", to: "/properties" },
+                        { label: "Insights", to: "/blog" },
                         { label: "About", to: "/about" },
                         { label: "Team", to: "/about#team" },
                         { label: "FAQs", to: "/faqs" },
@@ -222,7 +223,7 @@ function Navbar() {
 
                 {/* Mobile Navigation */}
                 {menuOpen && (
-                    <div className="absolute left-4 right-4 top-[calc(100%+0.5rem)] rounded-2xl bg-[#232323] p-4 shadow-2xl lg:hidden">
+                    <div className="absolute left-4 right-4 top-[calc(100%+0.5rem)] rounded-2xl bg-[#18352F] p-4 shadow-2xl lg:hidden">
                         <div className="flex flex-col">
                             <Link
                                 to="/"
@@ -238,6 +239,10 @@ function Navbar() {
                                 className="border-b border-white/10 px-3 py-3 text-sm text-white/80 hover:text-white"
                             >
                                 Properties
+                            </Link>
+
+                            <Link to="/blog" onClick={closeMenu} className="border-b border-white/10 px-3 py-3 text-sm text-white/80 hover:text-white">
+                                Insights
                             </Link>
 
                             <Link

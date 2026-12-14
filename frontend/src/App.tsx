@@ -4,6 +4,7 @@ import ScrollToTop from "./components/layout/ScrollToTop";
 import RouteMetadata from "./components/layout/RouteMetadata";
 import AppErrorBoundary from "./components/layout/AppErrorBoundary";
 import NotFound from "./pages/NotFound";
+import ClarityTracker from "./components/ClarityTracker";
 
 const Home = lazy(() => import("./pages/Home"));
 const Properties = lazy(() => import("./pages/Properties"));
@@ -15,6 +16,8 @@ const BookSiteVisit = lazy(() => import("./pages/BookSiteVisit"));
 const Contact = lazy(() => import("./pages/Contact"));
 const Privacy = lazy(() => import("./pages/Privacy"));
 const Terms = lazy(() => import("./pages/Terms"));
+const BlogIndex = lazy(() => import("./pages/BlogIndex"));
+const BlogPost = lazy(() => import("./pages/BlogPost"));
 
 const CompanySettings = lazy(() => import("./cms/pages/CompanySettings"));
 const HeroManagement = lazy(() => import("./cms/pages/HeroManagement"));
@@ -30,12 +33,14 @@ const EmployeeManagement = lazy(() => import("./cms/pages/EmployeeManagement"));
 const MyAccount = lazy(() => import("./cms/pages/MyAccount"));
 const SiteVisitManagement = lazy(() => import("./cms/pages/SiteVisitManagement"));
 const VisitorQuestions = lazy(() => import("./cms/pages/VisitorQuestions"));
+const BlogManagement = lazy(() => import("./cms/pages/BlogManagement"));
 
 function App() {
   return (
     <>
       <ScrollToTop />
       <RouteMetadata />
+      <ClarityTracker />
 
       <AppErrorBoundary>
         <Suspense fallback={<div className="min-h-[50vh]" aria-busy="true" />}>
@@ -50,6 +55,8 @@ function App() {
           <Route path="/contact" element={<Contact />} />
           <Route path="/privacy" element={<Privacy />} />
           <Route path="/terms" element={<Terms />} />
+          <Route path="/blog" element={<BlogIndex />} />
+          <Route path="/blog/:slug" element={<BlogPost />} />
 
           {/* CMS access and authenticated management pages */}
           <Route path="/manage/login" element={<CmsLogin />} />
@@ -66,6 +73,7 @@ function App() {
             <Route path="employees" element={<EmployeeManagement />} />
             <Route path="site-visits" element={<SiteVisitManagement />} />
             <Route path="visitor-questions" element={<VisitorQuestions />} />
+            <Route path="blog" element={<BlogManagement />} />
             <Route path="my-account" element={<MyAccount />} />
             <Route path="accounts" element={<CmsAccounts />} />
           </Route>

@@ -45,7 +45,7 @@ export default function SiteContentPage({
     <div className="min-h-screen bg-[#FAFAF8] text-[#2C2C2C]">
       <Navbar />
       <main>
-        <section className="border-b border-black/5 bg-[#232323] px-[clamp(1rem,4vw,2.5rem)] py-[clamp(5rem,10vw,7rem)] text-white">
+        <section className="border-b border-black/5 bg-[#18352F] px-[clamp(1rem,4vw,2.5rem)] py-[clamp(5rem,10vw,7rem)] text-white">
           <div className="mx-auto w-full max-w-5xl">
             <p className="mb-5 text-[clamp(0.65rem,0.8vw,0.75rem)] font-medium uppercase tracking-[0.3em] text-[#C5A572]">
               {page?.eyebrow || (slug === "about" ? "Our Company" : "Legal")}

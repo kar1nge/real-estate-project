@@ -237,7 +237,7 @@ function FAQs() {
       {/* FAQ CTA */}
       <section className="px-[clamp(1rem,4vw,2.5rem)] pb-24">
         <div className="mx-auto max-w-[1280px]">
-          <div className="rounded-[2rem] bg-[#232323] px-6 py-14 text-center sm:px-10 sm:py-16">
+          <div className="rounded-[2rem] bg-[#18352F] px-6 py-14 text-center sm:px-10 sm:py-16">
             <p className="text-xs font-medium uppercase tracking-[0.25em] text-[#C5A572]">
               Still Have a Question?
             </p>

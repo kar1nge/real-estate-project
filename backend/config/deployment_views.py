@@ -52,7 +52,6 @@ def properties_page_fallback():
         .select_related("location", "property_type")
         .order_by("homepage_order", "title")[:30]
     )
-
     listing_items = []
     for property_obj in properties:
         property_url = f"/properties/{escape(property_obj.slug, quote=True)}/"
@@ -89,6 +88,33 @@ def properties_page_fallback():
     )
 
 
+def blog_index_fallback():
+    """Give crawlers readable article links before the React app starts."""
+    from apps.blog.models import BlogPost
+
+    posts = BlogPost.objects.filter(status=BlogPost.Status.PUBLISHED).order_by("-published_at", "-created_at")[:30]
+    items = []
+    for post in posts:
+        title = escape(post.title)
+        excerpt = escape(post.excerpt)
+        slug = escape(post.slug, quote=True)
+        items.append(f'<article><h2><a href="/blog/{slug}/">{title}</a></h2><p>{escape(post.get_category_display())}</p><p>{excerpt}</p></article>')
+    return ('<main aria-label="Property insights and guides"><h1>Property insights &amp; guides</h1>'
+            '<p>Practical advice for buying, selling, investing in and enjoying property in Kenya.</p>'
+            f'{"".join(items)}</main>')
+
+
+def blog_detail_fallback(post):
+    """Render the published article text into the initial HTML response for search engines."""
+    title = escape(post.title)
+    excerpt = escape(post.excerpt)
+    paragraphs = "".join(f"<p>{escape(part.strip()).replace(chr(10), '<br>')}</p>" for part in post.body.split("\n\n") if part.strip())
+    cover = ""
+    if post.cover_image:
+        cover = f'<img src="{escape(post.cover_image.url, quote=True)}" alt="{escape(post.cover_image_alt or post.title, quote=True)}">'
+    return f'<main><article><p>{escape(post.get_category_display())}</p><h1>{title}</h1><p>{excerpt}</p>{cover}{paragraphs}</article></main>'
+
+
 def frontend_index(request):
     """Serve the built React application for BrowserRouter deep links."""
     index_path = settings.FRONTEND_DIST_DIR / "index.html"
@@ -96,6 +122,7 @@ def frontend_index(request):
         raise Http404("The frontend has not been built for this deployment.")
     html = index_path.read_text(encoding="utf-8")
     path = request.path_info.rstrip("/") or "/"
+    blog_match = re.fullmatch(r"/blog/([^/]+)", path)
     preview_image_url = request.build_absolute_uri("/static/og-image.jpg")
     html = html.replace(
         'property="og:image" content="/static/og-image.jpg"',
@@ -112,9 +139,11 @@ def frontend_index(request):
         "/book-site-visit": ("Book a Property Viewing | NduKaWa Properties", "Choose an available property viewing time with NduKaWa Properties."),
         "/privacy": ("Privacy Policy | NduKaWa Properties", "Read the NduKaWa Properties privacy policy."),
         "/terms": ("Terms and Conditions | NduKaWa Properties", "Read the NduKaWa Properties website terms and conditions."),
+        "/blog": ("Property Insights & Guides | NduKaWa Properties", "Practical real estate guides, property market insights, and advice for buyers and homeowners in Kenya."),
     }
     title, description = page_metadata.get(path, page_metadata["/"])
     property_obj = None
+    blog_post = None
     if property_match:
         from apps.properties.models import Property
 
@@ -129,6 +158,13 @@ def frontend_index(request):
             image_url = request.build_absolute_uri(image.image.url) if image else preview_image_url
         else:
             description = page_metadata.get(path, page_metadata["/"])[1]
+    if blog_match:
+        from apps.blog.models import BlogPost
+
+        blog_post = BlogPost.objects.filter(slug=blog_match.group(1), status=BlogPost.Status.PUBLISHED).first()
+        if blog_post:
+            title = blog_post.seo_title or f"{blog_post.title} | NduKaWa Properties"
+            description = blog_post.seo_description or blog_post.excerpt
 
     html = re.sub(r'<title>.*?</title>', lambda _: f'<title>{escape(title)}</title>', html, count=1, flags=re.S)
     values = (("description", description, "name"), ("og:title", title, "property"), ("og:description", description, "property"))
@@ -138,9 +174,11 @@ def frontend_index(request):
             lambda _: f'<meta {attr}="{key}" content="{escape(value, quote=True)}" />', html, count=1,
         )
     image = property_obj.images.filter(is_active=True).order_by("display_order").first() if property_obj else None
-    image_url = request.build_absolute_uri(image.image.url) if image else preview_image_url
+    image_url = request.build_absolute_uri(image.image.url) if image else (
+        request.build_absolute_uri(blog_post.cover_image.url) if blog_post and blog_post.cover_image else preview_image_url
+    )
     canonical_url = request.build_absolute_uri(path.rstrip("/") + "/" if path != "/" else "/")
-    for key, value, attr in (("og:image", image_url, "property"), ("og:image:alt", f"{property_obj.title} property listing" if property_obj else "A featured home from NduKaWa Properties", "property"), ("og:type", "product" if property_obj else "website", "property"), ("og:url", canonical_url, "property"), ("twitter:title", title, "name"), ("twitter:description", description, "name"), ("twitter:image", image_url, "name")):
+    for key, value, attr in (("og:image", image_url, "property"), ("og:image:alt", f"{property_obj.title} property listing" if property_obj else (blog_post.cover_image_alt or blog_post.title if blog_post else "A featured home from NduKaWa Properties"), "property"), ("og:type", "product" if property_obj else ("article" if blog_post else "website"), "property"), ("og:url", canonical_url, "property"), ("twitter:title", title, "name"), ("twitter:description", description, "name"), ("twitter:image", image_url, "name")):
         html = re.sub(
             rf'<meta\s+{attr}="{re.escape(key)}"\s+content="[^"]*"\s*/?>',
             lambda _: f'<meta {attr}="{key}" content="{escape(value, quote=True)}" />', html, count=1,
@@ -160,7 +198,7 @@ def frontend_index(request):
         pass
 
     known_paths = {
-        "/", "/properties", "/about", "/faqs", "/inquiry",
+        "/", "/properties", "/about", "/faqs", "/inquiry", "/blog",
         "/book-site-visit", "/contact", "/privacy", "/terms",
         "/manage", "/manage/login", "/manage/activate",
         "/manage/company-settings", "/manage/hero", "/manage/properties",
@@ -168,12 +206,15 @@ def frontend_index(request):
         "/manage/accounts", "/manage/forgot-password",
         "/manage/site-visits",
         "/manage/visitor-questions",
+        "/manage/blog",
     }
     is_known_path = path in known_paths or bool(re.fullmatch(r"/activate/[^/]+", path)) or bool(re.fullmatch(r"/manage/reset-password/[^/]+", path))
 
     if not is_known_path:
         if property_match:
             is_known_path = bool(property_obj)
+        elif blog_match:
+            is_known_path = bool(blog_post)
 
     if path == "/properties":
         html = html.replace(
@@ -181,6 +222,13 @@ def frontend_index(request):
             f'<div id="root">{properties_page_fallback()}</div>',
             1,
         )
+    elif path == "/blog":
+        html = html.replace('<div id="root"></div>', f'<div id="root">{blog_index_fallback()}</div>', 1)
+    elif blog_post:
+        html = html.replace('<div id="root"></div>', f'<div id="root">{blog_detail_fallback(blog_post)}</div>', 1)
+
+    if path.startswith(("/manage", "/activate/")) or not is_known_path:
+        html = html.replace("</head>", '<meta name="robots" content="noindex, nofollow" />\n</head>', 1)
 
     response = HttpResponse(html, content_type="text/html; charset=utf-8")
     if not is_known_path:
@@ -191,10 +239,12 @@ def frontend_index(request):
 def sitemap_xml(request):
     from django.utils.xmlutils import SimplerXMLGenerator
     from apps.properties.models import Property
+    from apps.blog.models import BlogPost
 
     urls = [
         "/",
         "/properties/",
+        "/blog/",
         "/about/",
         "/faqs/",
         "/contact/",
@@ -208,6 +258,10 @@ def sitemap_xml(request):
         for slug in Property.objects.filter(
             publication_status="published",
         ).values_list("slug", flat=True)
+    )
+    urls.extend(
+        f"/blog/{slug}/"
+        for slug in BlogPost.objects.filter(status=BlogPost.Status.PUBLISHED).values_list("slug", flat=True)
     )
     response = HttpResponse(content_type="application/xml; charset=utf-8")
     xml = SimplerXMLGenerator(response, "utf-8")

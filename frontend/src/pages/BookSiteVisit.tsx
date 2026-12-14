@@ -127,7 +127,7 @@ function BookSiteVisit() {
 
       <main>
         {/* Hero */}
-        <section className="relative overflow-hidden bg-[#232323] px-6 py-28 text-white md:px-10 lg:px-16 lg:py-36">
+        <section className="relative overflow-hidden bg-[#18352F] px-6 py-28 text-white md:px-10 lg:px-16 lg:py-36">
           <div className="mx-auto max-w-[1280px]">
             <motion.div
               initial={{ opacity: 0, y: 25 }}
@@ -460,7 +460,7 @@ function BookSiteVisit() {
                     disabled={
                       submitting || loading || availableSchedules.length === 0
                     }
-                    className="group inline-flex w-full items-center justify-center gap-3 bg-[#232323] px-6 py-4 text-sm font-medium uppercase tracking-[0.16em] text-white transition hover:bg-[#C5A572] disabled:cursor-not-allowed disabled:opacity-50"
+                    className="group inline-flex w-full items-center justify-center gap-3 bg-[#18352F] px-6 py-4 text-sm font-medium uppercase tracking-[0.16em] text-white transition hover:bg-[#C5A572] disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     {submitting
                       ? "Submitting Request..."

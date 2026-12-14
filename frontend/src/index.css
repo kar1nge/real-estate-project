@@ -3,13 +3,26 @@
 /* Keep public pages light on mobile browsers that try to auto-darken sites.
    The CMS dark theme overrides this on its own shell when selected. */
 :root {
+  --color-page: #FAFAF8;
+  --color-surface: #FFFFFF;
+  --color-brand: #18352F;
+  --color-brand-soft: #244E45;
+  --color-accent: #C5A572;
+  --color-text: #232323;
+  --color-muted: #4A4A4A;
   color-scheme: only light;
-  background-color: #FAFAF8;
+  background-color: var(--color-page);
 }
 
 body {
-  background-color: #FAFAF8;
+  background-color: var(--color-page);
+  color: var(--color-text);
 }
+
+/* Public palette follows a calm 60/30/10 balance: warm neutral, forest green, gold. */
+.public-page { background-color: var(--color-page); color: var(--color-text); }
+.public-brand-surface { background-color: var(--color-brand); color: white; }
+.public-accent { color: var(--color-accent); }
 
 /* Theme preference applies only inside the CMS shell. */
 [data-cms-theme="dark"] {

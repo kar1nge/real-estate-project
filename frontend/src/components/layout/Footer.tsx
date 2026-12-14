@@ -108,7 +108,7 @@ function Footer() {
     ];
 
     return (
-        <footer className="border-t border-white/10 bg-neutral-950 px-[clamp(1rem,4vw,2.5rem)] py-[clamp(3rem,6vw,4rem)] text-white">
+        <footer className="border-t border-white/10 bg-[#18352F] px-[clamp(1rem,4vw,2.5rem)] py-[clamp(3rem,6vw,4rem)] text-white">
 
             <div className="mx-auto w-full max-w-7xl">
 
@@ -147,6 +147,8 @@ function Footer() {
                             >
                                 Properties
                             </Link>
+
+                            <Link to="/blog" className="transition-colors hover:text-white">Insights</Link>
 
                             <Link
                                 to="/about"

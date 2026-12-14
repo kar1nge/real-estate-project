@@ -4,12 +4,13 @@ export const THEME = {
         name: "Real Estate",
     },
   colors: {
-    primary: "#232323",
-    secondary: "#4A4A4A",
+    primary: "#18352F",
+    secondary: "#244E45",
     accent: "#C5A572",
     background: "#FAFAF8",
     surface: "#FFFFFF",
-    text: "#2C2C2C",
+    text: "#232323",
+    muted: "#4A4A4A",
   },
 
   fonts: {
