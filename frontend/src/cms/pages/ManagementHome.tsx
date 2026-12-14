@@ -8,6 +8,11 @@ const sections = [
     to: "/manage/content",
   },
   {
+    title: "Blog & Insights",
+    description: "Write real estate guides, save drafts, and publish articles to the website.",
+    to: "/manage/blog",
+  },
+  {
     title: "Properties",
     description: "Manage listings and property details.",
     to: "/manage/properties",
