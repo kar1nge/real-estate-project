@@ -50,6 +50,23 @@ function getCsrfToken(): string {
         : "";
 }
 
+function formatApiError(value: unknown, prefix = ""): string[] {
+    if (typeof value === "string") return [prefix ? `${prefix}: ${value}` : value];
+    if (Array.isArray(value)) return value.flatMap((item) => formatApiError(item, prefix));
+    if (value && typeof value === "object") {
+        return Object.entries(value as Record<string, unknown>).flatMap(([key, detail]) =>
+            formatApiError(detail, prefix ? `${prefix}.${key}` : key),
+        );
+    }
+    return [];
+}
+
+async function responseError(response: Response, fallback: string): Promise<Error> {
+    const body = await response.json().catch(() => null);
+    const details = formatApiError(body).filter(Boolean);
+    return new Error(details.length ? details.join(" ") : `${fallback} (HTTP ${response.status}).`);
+}
+
 export async function createPropertyOption(
     kind: "property-types" | "amenities",
     name: string,
@@ -106,9 +123,7 @@ export async function createProperty(
         body: JSON.stringify(data),
     });
 
-    if (!response.ok) {
-        throw new Error("Failed to create property.");
-    }
+    if (!response.ok) throw await responseError(response, "Failed to create property");
 
     return response.json();
 }
@@ -128,12 +143,7 @@ export async function updateProperty(
     });
 
     if (!response.ok) {
-        const errorData = await response.json().catch(() => null);
-        console.error(
-    "Property update failed:",
-    JSON.stringify(errorData, null, 2)
-);
-        throw new Error("Failed to update property.");
+        throw await responseError(response, "Failed to update property");
     }
 
     return response.json();

@@ -65,7 +65,9 @@ def cms_session_view(request):
     if request.method == "GET":
         user = request.user
         if not user.is_authenticated or not user.is_staff:
-            return JsonResponse({"authenticated": False}, status=401)
+            # The frontend checks this endpoint before showing the login page;
+            # return a normal unauthenticated state instead of a console error.
+            return JsonResponse({"authenticated": False})
         return JsonResponse({
             "authenticated": True,
             "user": cms_user_payload(user),

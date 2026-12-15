@@ -47,7 +47,8 @@ export async function getCmsSession(): Promise<CmsUser | null> {
   const response = await fetch(SESSION_URL, { credentials: "include" });
   if (response.status === 401) return null;
   if (!response.ok) throw new Error("Could not verify your CMS sign-in.");
-  const data = await response.json() as { user: CmsUser };
+  const data = await response.json() as { authenticated?: boolean; user?: CmsUser };
+  if (!data.authenticated || !data.user) return null;
   return data.user;
 }
 

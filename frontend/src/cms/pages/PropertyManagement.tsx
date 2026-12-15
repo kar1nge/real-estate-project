@@ -1328,11 +1328,11 @@ function PropertyManagement() {
                             : "border-[#E5E1D9] opacity-70"
                         }`}
                       >
-                        <div className="aspect-[4/3] bg-[#F1EFEA]">
+                        <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#F1EFEA]">
                           <img
                             src={image.image}
                             alt={image.alt_text || currentEditingProperty.title}
-                            className="h-full w-full object-cover"
+                            className="absolute inset-0 h-full max-h-full w-full max-w-full object-contain"
                           />
                         </div>
 
@@ -1554,12 +1554,12 @@ function PropertyManagement() {
                                   : "border-[#ECE9E3] bg-white hover:border-[#C5A572]"
                               }`}
                             >
-                              <div className="h-12 w-16 shrink-0 overflow-hidden rounded-sm bg-[#F1EFEA]">
+                              <div className="relative h-12 w-16 shrink-0 overflow-hidden rounded-sm bg-[#F1EFEA]">
                                 {propertyImage ? (
                                   <img
                                     src={propertyImage}
                                     alt={property.title}
-                                    className="h-full w-full object-cover"
+                                    className="absolute inset-0 h-full max-h-full w-full max-w-full object-contain"
                                   />
                                 ) : null}
                               </div>
@@ -1886,15 +1886,15 @@ function PropertyManagement() {
                   >
                     <div className="flex flex-col sm:flex-row">
                       <div
-                        className={`w-full shrink-0 bg-[#F1EFEA] sm:w-52 ${
-                          isEditing ? "h-64 sm:h-72" : "h-48 sm:h-auto"
+                        className={`relative h-48 w-full shrink-0 overflow-hidden bg-[#F1EFEA] sm:h-52 sm:w-52 ${
+                          isEditing ? "h-64 sm:h-72 sm:w-64" : ""
                         }`}
                       >
                         {image ? (
                           <img
                             src={image}
                             alt={property.title}
-                            className="h-full w-full object-cover"
+                            className="absolute inset-0 h-full max-h-full w-full max-w-full object-contain"
                           />
                         ) : (
                           <div className="flex h-full min-h-48 items-center justify-center text-xs text-[#9A978F]">

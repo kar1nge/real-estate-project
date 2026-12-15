@@ -402,7 +402,7 @@ function PropertyDetails() {
               {/* =========================================
                     LEFT — PROPERTY IMAGE CAROUSEL
                 ========================================= */}
-              <div className="relative min-h-[24rem] overflow-hidden bg-neutral-200 sm:min-h-[32rem] lg:min-h-[38rem]">
+              <div className="relative min-h-[24rem] overflow-hidden bg-[#F1EFEA] sm:min-h-[32rem] lg:min-h-[38rem]">
                 {property.images?.length > 0 ? (
                   <>
                     {/* Current image */}
@@ -417,7 +417,7 @@ function PropertyDetails() {
                                     inset-0
                                     h-full
                                     w-full
-                                    object-cover
+                                    object-contain
                                     transition-opacity
                                     duration-500
                                 "

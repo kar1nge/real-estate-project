@@ -210,7 +210,14 @@ class PropertyVirtualTourManagementAPIView(generics.GenericAPIView):
         )
 
     def get(self, request, *args, **kwargs):
-        tour = self.get_tour()
+        tour = (
+            VirtualTour.objects
+            .prefetch_related("scenes__hotspots__target_scene")
+            .filter(property_id=self.kwargs["property_id"])
+            .first()
+        )
+        if tour is None:
+            return Response(None)
         return Response(self.get_serializer(tour).data)
 
     def post(self, request, *args, **kwargs):
