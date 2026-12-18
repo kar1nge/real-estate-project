@@ -4,7 +4,7 @@ import type { Property } from "../../types/property";
 
 interface PropertyCardProps {
   property: Property;
-  variant: "showcase" | "featured" | "compact" | "listing";
+  variant: "showcase" | "featured" | "compact" | "listing" | "tile" | "wide";
   priority?: boolean;
 }
 
@@ -15,6 +15,40 @@ function PropertyCard({ property, variant, priority = false }: PropertyCardProps
     ? "Sold out"
     : property.available_units + (property.available_units === 1 ? " Unit" : " Units");
 
+  if (variant === "tile" || variant === "wide") {
+    const wide = variant === "wide";
+    return (
+      <Link
+        to={"/properties/" + property.slug}
+        className={"group relative block h-full overflow-hidden rounded-[24px] border border-[#29483e] bg-[#18352F] text-white shadow-sm transition-transform duration-500 hover:scale-[1.015] focus-visible:scale-[1.015] motion-reduce:transform-none " +
+          (wide ? "lg:grid lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]" : "")}
+      >
+        <div className={wide ? "absolute inset-0 lg:relative" : "absolute inset-0"}>
+          {image?.image && (
+            <AnimatedImage
+              src={image.image}
+              alt={image.alt_text || property.title}
+              loading="lazy"
+              frameClassName="absolute inset-0"
+              className="absolute inset-0 h-full w-full object-contain"
+            />
+          )}
+          <div className={"pointer-events-none absolute inset-0 bg-gradient-to-t from-[#10241e]/95 via-[#18352F]/25 to-transparent " + (wide ? "lg:hidden" : "")} />
+          <span className="absolute left-4 top-4 z-20 rounded-full border border-white/30 bg-[#18352F]/85 px-3 py-1.5 text-[10px] uppercase tracking-[0.16em] backdrop-blur-sm">
+            {property.property_type.name}
+          </span>
+        </div>
+        <div className={"absolute inset-x-4 bottom-4 z-20 " +
+          (wide ? "lg:relative lg:inset-auto lg:flex lg:flex-col lg:justify-center lg:p-5 xl:p-6" : "")}>
+          <p className="text-[10px] uppercase tracking-[0.18em] text-[#d5e7dd]">{property.location.name}</p>
+          <h2 className="mt-1 text-xl font-light leading-tight xl:text-2xl">{property.title}</h2>
+          <p className="mt-2 text-lg font-medium tracking-tight">{ "KSh " + Number(property.starting_price).toLocaleString() }</p>
+          <p className="mt-1 text-xs text-white/80">{property.bedrooms} Beds · {property.bathrooms} Baths · {units}</p>
+          {wide && <span className="mt-3 hidden w-fit rounded-full bg-[#d5e7dd] px-3 py-1.5 text-xs font-medium text-[#18352F] lg:inline-flex">View property →</span>}
+        </div>
+      </Link>
+    );
+  }
   if (variant === "listing") {
     return (
       <Link
