@@ -635,7 +635,7 @@ const currentLocationPage =
                                     >
                                         <PropertyCard
                                             property={property}
-                                            variant="featured"
+                                            variant="listing"
                                         />
                                     </div>
                                 ))}
