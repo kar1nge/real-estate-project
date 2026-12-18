@@ -19,7 +19,7 @@ function PropertyCard({ property, variant, priority = false }: PropertyCardProps
     return (
       <Link
         to={"/properties/" + property.slug}
-        className="group relative block aspect-[4/3] min-h-[16rem] overflow-hidden rounded-[24px] border border-[#29483e] bg-[#18352F] text-white shadow-sm transition-transform duration-500 hover:scale-[1.015] focus-visible:scale-[1.015] motion-reduce:transform-none"
+        className="group relative block aspect-[5/4] min-h-[17rem] overflow-hidden rounded-[24px] border border-[#29483e] bg-[#18352F] text-white shadow-sm transition-transform duration-500 hover:scale-[1.015] focus-visible:scale-[1.015] motion-reduce:transform-none"
       >
         {image?.image && (
           <AnimatedImage
@@ -46,7 +46,7 @@ function PropertyCard({ property, variant, priority = false }: PropertyCardProps
   return (
     <Link
       to={"/properties/" + property.slug}
-      className={"group relative h-full rounded-[24px] border border-[#dce5df] shadow-sm transition-transform duration-500 hover:scale-[1.015] focus-visible:scale-[1.015] motion-reduce:transform-none " +
+      className={"group relative rounded-[24px] border border-[#dce5df] shadow-sm transition-transform duration-500 hover:scale-[1.015] focus-visible:scale-[1.015] motion-reduce:transform-none " +
         (showcase ? "grid overflow-hidden bg-[#18352F] lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]" : "flex flex-col overflow-hidden bg-white")}
     >
       <div className="relative flex min-w-0 items-center bg-[#18352F]">
@@ -69,21 +69,21 @@ function PropertyCard({ property, variant, priority = false }: PropertyCardProps
           {property.location.name}
         </span>
       </div>
-      <div className={"flex min-w-0 flex-1 flex-col justify-center " + (showcase ? "p-6 text-white sm:p-9 lg:p-10" : "p-5 text-neutral-950 sm:p-6")}>
+      <div className={"flex min-w-0 flex-1 flex-col justify-center " + (showcase ? "p-6 text-white sm:p-9 lg:p-10" : "p-4 text-neutral-950 sm:p-5")}>
         {showcase && <p className="mb-3 text-[10px] font-medium uppercase tracking-[0.24em] text-[#b6d4c7]">Featured property</p>}
         <h2 className={"font-light leading-tight " + (showcase ? "text-3xl sm:text-4xl xl:text-5xl" : "text-xl sm:text-2xl")}>
           {property.title}
         </h2>
-        <div className={"mt-5 border-t pt-4 " + (showcase ? "border-white/20" : "border-neutral-200")}>
+        <div className={"mt-3 border-t pt-3 " + (showcase ? "border-white/20" : "border-neutral-200")}>
           <p className={"text-[10px] uppercase tracking-[0.2em] " + (showcase ? "text-[#b6d4c7]" : "text-[#42665B]")}>Starting from</p>
           <p className={"mt-1 font-medium tracking-tight " + (showcase ? "text-2xl text-white sm:text-3xl" : "text-xl text-[#18352F]")}>
             KSh {Number(property.starting_price).toLocaleString()}
           </p>
         </div>
-        <p className={"mt-3 text-sm " + (showcase ? "text-white/75" : "text-neutral-600")}>
+        <p className={"mt-2 text-sm " + (showcase ? "text-white/75" : "text-neutral-600")}>
           {property.bedrooms} Beds · {property.bathrooms} Baths · {units}
         </p>
-        <span className={"mt-5 inline-flex w-fit items-center gap-3 rounded-full px-4 py-2.5 text-xs font-medium transition-colors " + (showcase ? "bg-[#d5e7dd] text-[#18352F] group-hover:bg-white" : "bg-[#18352F] text-white group-hover:bg-[#31594c]")}>
+        <span className={"mt-3 inline-flex w-fit items-center gap-3 rounded-full px-4 py-2 text-xs font-medium transition-colors " + (showcase ? "bg-[#d5e7dd] text-[#18352F] group-hover:bg-white" : "bg-[#18352F] text-white group-hover:bg-[#31594c]")}>
           View property <span aria-hidden="true" className="transition-transform group-hover:translate-x-1">→</span>
         </span>
       </div>

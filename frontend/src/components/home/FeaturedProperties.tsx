@@ -109,7 +109,7 @@ function FeaturedProperties() {
                 </div>
 
                 {/* Gallery */}
-                <div className="grid grid-cols-1 gap-[clamp(1rem,1.5vw,1.5rem)] md:grid-cols-2 lg:grid-cols-12">
+                <div className="grid grid-cols-1 items-start gap-[clamp(1rem,1.5vw,1.5rem)] md:grid-cols-2 lg:grid-cols-12">
                     {homepageProperties.map((property, index) => {
                         const layout = cardLayouts[index];
                         return (
