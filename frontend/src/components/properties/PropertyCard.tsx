@@ -15,9 +15,8 @@ function PropertyCard({ property, size = "normal", priority = false }: PropertyC
     ? "Sold out"
     : property.available_units + (property.available_units === 1 ? " unit" : " units");
   const imageRatio = size === "wide"
-    ? "aspect-[4/3] md:aspect-[2.3/1]"
-    : size === "medium" ? "aspect-[4/3] md:aspect-[1.85/1]" : "aspect-[4/3]";
-
+    ? "aspect-[5/4] md:aspect-auto md:h-[clamp(15rem,23vw,21rem)]"
+    : size === "medium" ? "aspect-[5/4] md:aspect-[1.7/1]" : "aspect-[5/4]";
   return (
     <Link
       to={"/properties/" + property.slug}
@@ -31,7 +30,8 @@ function PropertyCard({ property, size = "normal", priority = false }: PropertyC
             loading={priority ? "eager" : "lazy"}
             fetchPriority={priority ? "high" : "auto"}
             frameClassName="absolute inset-0"
-            className="absolute inset-0 h-full w-full object-cover"
+            fitWithBackdrop
+            className="absolute inset-0 h-full w-full object-contain transition-transform duration-700 group-hover:scale-[1.03] motion-reduce:transform-none"
           />
         )}
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#10241e]/85 via-transparent to-transparent" />

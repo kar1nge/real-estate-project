@@ -23,9 +23,9 @@ function FeaturedProperties() {
     ).slice(0, 9);
 
     const cardRows = [
-        { start: 0, end: 2, size: "wide" as const, columns: "md:grid-cols-2" },
+        { start: 0, end: 2, size: "wide" as const, columns: "md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]" },
         { start: 2, end: 5, size: "normal" as const, columns: "md:grid-cols-3" },
-        { start: 5, end: 7, size: "wide" as const, columns: "md:grid-cols-2" },
+        { start: 5, end: 7, size: "wide" as const, columns: "md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]" },
         { start: 7, end: 9, size: "medium" as const, columns: "md:grid-cols-2" },
     ];
     useEffect(() => {
