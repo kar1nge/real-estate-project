@@ -51,7 +51,7 @@ function PropertyCard({
                             inset-0
                             h-full
                             w-full
-                            object-contain
+                            object-cover transition-transform duration-500 group-hover:scale-105
                         "
                     />
 
@@ -152,7 +152,7 @@ function PropertyCard({
                             inset-0
                             h-full
                             w-full
-                            object-contain
+                            object-cover transition-transform duration-500 group-hover:scale-105
                         "
                     />
 
@@ -250,7 +250,7 @@ function PropertyCard({
                             inset-0
                             h-full
                             w-full
-                            object-contain
+                            object-cover transition-transform duration-500 group-hover:scale-105
                         "
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent" />

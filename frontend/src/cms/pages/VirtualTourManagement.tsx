@@ -272,7 +272,7 @@ export default function VirtualTourManagement({ propertyId }: Props) {
                     onClick={() => setActiveSceneId(scene.id)}
                     className={`w-36 shrink-0 overflow-hidden rounded-sm border text-left ${activeScene?.id === scene.id ? "border-[#C5A572] ring-1 ring-[#C5A572]" : "border-[#ECE9E3]"}`}
                   >
-                    <img src={scene.image} alt={scene.name} className="h-20 w-full max-w-full bg-[#F1EFEA] object-contain" />
+                    <img src={scene.image} alt={scene.name} className="h-20 w-full max-w-full bg-[#F1EFEA] object-cover transition-transform duration-500 hover:scale-105" />
                     <span className="block truncate px-2 py-2 text-xs text-[#4A4A4A]">
                       {scene.display_order}. {scene.name}
                     </span>

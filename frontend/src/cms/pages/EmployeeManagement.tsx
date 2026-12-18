@@ -159,7 +159,7 @@ export default function EmployeeManagement() {
         <div className="border-b border-[#E8E5DF] p-5"><h2 className="font-serif text-2xl">Employee profiles</h2></div>
         {employees.length === 0 ? <p className="p-5 text-sm text-[#666]">No employee profiles yet. Add the first one above.</p> : <div className="divide-y divide-[#E8E5DF]">{employees.map((employee) => (
           <article key={employee.id} className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center">
-            {employee.photo && <img src={employee.photo.startsWith("http") ? employee.photo : `${API_ORIGIN}${employee.photo}`} alt="" className="h-16 w-16 rounded-full bg-[#F1EFEA] object-contain" />}
+            {employee.photo && <img src={employee.photo.startsWith("http") ? employee.photo : `${API_ORIGIN}${employee.photo}`} alt="" className="h-16 w-16 rounded-full bg-[#F1EFEA] object-cover" />}
             <div className="min-w-0 flex-1"><div className="flex flex-wrap items-center gap-2"><h3 className="font-medium">{employee.name}</h3><span className={`rounded-full px-2 py-0.5 text-xs ${employee.is_active ? "bg-green-100 text-green-800" : "bg-gray-100 text-gray-700"}`}>{employee.is_active ? "Visible" : "Hidden"}</span></div><p className="mt-1 text-sm text-[#666]">{employee.position_display} · Order {employee.display_order}</p><p className="mt-2 line-clamp-2 text-sm text-[#4A4A4A]">{employee.bio}</p></div>
             <div className="flex gap-3"><button onClick={() => startEditing(employee)} className="rounded-md border border-[#D8D3CA] px-3 py-2 text-sm">Edit</button><button onClick={() => void toggleActive(employee)} className="rounded-md border border-[#D8D3CA] px-3 py-2 text-sm">{employee.is_active ? "Hide" : "Show"}</button></div>
           </article>

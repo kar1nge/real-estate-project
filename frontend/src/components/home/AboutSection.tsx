@@ -61,7 +61,7 @@ function AboutSection() {
                             loading="lazy"
                             decoding="async"
                             frameClassName="absolute inset-0"
-                            className="h-full w-full object-contain"
+                            className="h-full w-full object-cover transition-transform duration-500 hover:scale-105"
                         />
 
                         <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent" />

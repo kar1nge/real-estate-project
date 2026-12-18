@@ -390,7 +390,7 @@ function HeroManagement() {
                           <img
                             src={displayedImage}
                             alt={slide.title}
-                            className="absolute inset-0 h-full w-full object-contain"
+                            className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 hover:scale-105"
                           />
 
                           <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent" />
@@ -439,7 +439,7 @@ function HeroManagement() {
                           <img
                             src={getImageUrl(slide.image)}
                             alt={slide.title}
-                            className="h-full w-full object-contain"
+                            className="h-full w-full object-cover transition-transform duration-500 hover:scale-105"
                           />
 
                           <div className="absolute left-4 top-4">

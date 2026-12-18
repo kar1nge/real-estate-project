@@ -72,7 +72,7 @@ function Hero() {
 
         const timeout = window.setTimeout(() => {
             setCurrentSlide((prev) => (prev + 1) % slides.length);
-        }, 10000);
+        }, 6000);
 
         return () => window.clearTimeout(timeout);
     }, [currentSlide, slides]);

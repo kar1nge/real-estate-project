@@ -417,7 +417,7 @@ function PropertyDetails() {
                                     inset-0
                                     h-full
                                     w-full
-                                    object-contain
+                                    object-cover
                                     transition-opacity
                                     duration-500
                                 "

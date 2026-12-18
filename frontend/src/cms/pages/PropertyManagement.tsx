@@ -1333,7 +1333,7 @@ function PropertyManagement() {
                           <img
                             src={image.image}
                             alt={image.alt_text || currentEditingProperty.title}
-                            className="absolute inset-0 h-full max-h-full w-full max-w-full object-contain"
+                            className="absolute inset-0 h-full max-h-full w-full max-w-full object-cover transition-transform duration-500 hover:scale-105"
                           />
                         </div>
 
@@ -1560,7 +1560,7 @@ function PropertyManagement() {
                                   <img
                                     src={propertyImage}
                                     alt={property.title}
-                                    className="absolute inset-0 h-full max-h-full w-full max-w-full object-contain"
+                                    className="absolute inset-0 h-full max-h-full w-full max-w-full object-cover transition-transform duration-500 hover:scale-105"
                                   />
                                 ) : null}
                               </div>
@@ -1895,7 +1895,7 @@ function PropertyManagement() {
                           <img
                             src={image}
                             alt={property.title}
-                            className="absolute inset-0 h-full max-h-full w-full max-w-full object-contain"
+                            className="absolute inset-0 h-full max-h-full w-full max-w-full object-cover transition-transform duration-500 hover:scale-105"
                           />
                         ) : (
                           <div className="flex h-full min-h-48 items-center justify-center text-xs text-[#9A978F]">

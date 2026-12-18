@@ -101,7 +101,7 @@ function TeamSection() {
                                             loading="lazy"
                                             decoding="async"
                                             frameClassName="h-full w-full"
-                                            className="h-full w-full object-contain"
+                                            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                                         />
                                     ) : (
                                         <div className="flex h-full items-center justify-center">
