@@ -19,7 +19,7 @@ function FittedCardImage({ src, alt, priority, wide }: { src?: string; alt: stri
                     aria-hidden="true"
                     loading={priority ? "eager" : "lazy"}
                     decoding="async"
-                    className="absolute inset-0 hidden h-full w-full scale-125 object-cover opacity-90 blur-lg transition-transform duration-700 group-hover:scale-[1.3] motion-reduce:transform-none lg:block"
+                    className="absolute inset-0 hidden h-full w-full scale-[1.35] object-cover opacity-80 blur-lg transition-transform duration-700 group-hover:scale-[1.4] motion-reduce:transform-none lg:block"
                 />
             )}
             {src && (
