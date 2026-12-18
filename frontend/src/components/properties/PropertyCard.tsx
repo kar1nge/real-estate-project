@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import AnimatedImage from "../ui/AnimatedImage";
+
 import type { Property } from "../../types/property";
 
 interface PropertyCardProps {
@@ -8,6 +8,32 @@ interface PropertyCardProps {
     priority?: boolean;
 }
 
+function FittedCardImage({ src, alt, priority }: { src?: string; alt: string; priority: boolean }) {
+    return (
+        <div className="absolute inset-0 overflow-hidden bg-[#18352F]">
+            {src && (
+                <img
+                    src={src}
+                    alt=""
+                    aria-hidden="true"
+                    loading={priority ? "eager" : "lazy"}
+                    decoding="async"
+                    className="absolute inset-0 h-full w-full scale-110 object-cover opacity-50 blur-xl"
+                />
+            )}
+            {src && (
+                <img
+                    src={src}
+                    alt={alt}
+                    loading={priority ? "eager" : "lazy"}
+                    fetchPriority={priority ? "high" : "auto"}
+                    decoding="async"
+                    className="absolute inset-0 h-full w-full object-contain"
+                />
+            )}
+        </div>
+    );
+}
 function PropertyCard({
     property,
     variant,
@@ -39,48 +65,31 @@ function PropertyCard({
                         rounded-[32px]
                     "
                 >
-                    <AnimatedImage
-                        src={image}
-                        alt={imageAlt}
-                        loading={priority ? "eager" : "lazy"}
-                        fetchPriority={priority ? "high" : "auto"}
-                        decoding="async"
-                        frameClassName="absolute inset-0"
-                        className="
-                            absolute
-                            inset-0
-                            h-full
-                            w-full
-                            object-cover
-                            transition-transform
-                            duration-700
-                            group-hover:scale-105
-                        "
-                    />
+                    <FittedCardImage src={image} alt={imageAlt} priority={priority} />
 
                     <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
 
                     {/* Property Type */}
-                    <div className="absolute left-8 top-8">
+                    <div className="absolute left-4 top-4 sm:left-8 sm:top-8">
                         <span className="rounded-full border border-white/20 bg-white/10 px-4 py-2 text-xs uppercase tracking-[0.25em] text-white backdrop-blur-md">
                             {property.property_type.name}
                         </span>
                     </div>
 
                     {/* Content */}
-                    <div className="absolute inset-x-8 bottom-8 flex items-end justify-between gap-6">
+                    <div className="absolute inset-x-4 bottom-5 flex flex-col items-start gap-2 sm:inset-x-8 sm:bottom-8 sm:flex-row sm:items-end sm:justify-between sm:gap-6">
                         <div className="max-w-xl text-white">
                             <p className="text-sm uppercase tracking-[0.25em] text-white/70">
                                 {property.location.name}
                             </p>
 
-                            <h2 className="mt-3 text-4xl font-light md:text-5xl">
+                            <h2 className="mt-1 text-2xl font-light leading-tight sm:mt-3 sm:text-4xl md:text-5xl">
                                 {property.title}
                             </h2>
                         </div>
 
-                        <div className="shrink-0 text-right text-white">
-                            <h3 className="text-3xl font-light">
+                        <div className="shrink-0 text-left text-white sm:text-right">
+                            <h3 className="text-xl font-light sm:text-3xl">
                                 KSh{" "}
                                 {Number(
                                     property.starting_price
@@ -95,7 +104,7 @@ function PropertyCard({
                             {/* CTA */}
                             <div
                                 className="
-                                    mt-6
+                                    mt-6 hidden sm:flex
                                     flex
                                     items-center
                                     justify-end
@@ -143,24 +152,7 @@ function PropertyCard({
                         rounded-[28px]
                     "
                 >
-                    <AnimatedImage
-                        src={image}
-                        alt={imageAlt}
-                        loading={priority ? "eager" : "lazy"}
-                        fetchPriority={priority ? "high" : "auto"}
-                        decoding="async"
-                        frameClassName="absolute inset-0"
-                        className="
-                            absolute
-                            inset-0
-                            h-full
-                            w-full
-                            object-cover
-                            transition-transform
-                            duration-700
-                            group-hover:scale-105
-                        "
-                    />
+                    <FittedCardImage src={image} alt={imageAlt} priority={priority} />
 
                     <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent" />
 
@@ -244,24 +236,7 @@ function PropertyCard({
                         rounded-[24px]
                     "
                 >
-                    <AnimatedImage
-                        src={image}
-                        alt={imageAlt}
-                        loading={priority ? "eager" : "lazy"}
-                        fetchPriority={priority ? "high" : "auto"}
-                        decoding="async"
-                        frameClassName="absolute inset-0"
-                        className="
-                            absolute
-                            inset-0
-                            h-full
-                            w-full
-                            object-cover
-                            transition-transform
-                            duration-700
-                            group-hover:scale-105
-                        "
-                    />
+                    <FittedCardImage src={image} alt={imageAlt} priority={priority} />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent" />
                     {/* Property Type */}
                     <div className="absolute left-5 top-5">
