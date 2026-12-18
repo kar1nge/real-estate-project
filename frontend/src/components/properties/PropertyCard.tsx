@@ -30,8 +30,7 @@ function PropertyCard({ property, size = "normal", priority = false }: PropertyC
             loading={priority ? "eager" : "lazy"}
             fetchPriority={priority ? "high" : "auto"}
             frameClassName="absolute inset-0"
-            fitWithBackdrop
-            className="absolute inset-0 h-full w-full object-contain transition-transform duration-700 group-hover:scale-[1.03] motion-reduce:transform-none"
+            className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03] motion-reduce:transform-none"
           />
         )}
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#10241e]/85 via-transparent to-transparent" />
