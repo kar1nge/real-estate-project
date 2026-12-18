@@ -110,7 +110,7 @@ export default function RouteMetadata() {
       getProperty(slug).then((property) => {
         if (!active) return;
         const title = `${property.title} | NduKaWa Properties`;
-        const description = property.short_description || property.description.slice(0, 155);
+        const description = (property.short_description || property.description).slice(0, 155);
         const image = property.images[0]?.image;
         document.title = title;
         setMeta("name", "description", description);

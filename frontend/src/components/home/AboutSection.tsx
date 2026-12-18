@@ -48,8 +48,8 @@ function AboutSection() {
                 {/* Right — Image */}
                 <motion.div
                     className="relative md:col-span-7"
-                    initial={{ opacity: 0, x: 40, scale: 0.98 }}
-                    whileInView={{ opacity: 1, x: 0, scale: 1 }}
+                    initial={{ opacity: 0, x: 40 }}
+                    whileInView={{ opacity: 1, x: 0 }}
                     viewport={{ once: true, amount: 0.3 }}
                     transition={{ duration: 1, ease: "easeOut" }}
                 >
@@ -61,7 +61,7 @@ function AboutSection() {
                             loading="lazy"
                             decoding="async"
                             frameClassName="absolute inset-0"
-                            className="h-full w-full object-cover transition-transform duration-1000 hover:scale-105"
+                            className="h-full w-full object-contain"
                         />
 
                         <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent" />

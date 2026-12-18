@@ -68,14 +68,14 @@ function Hero() {
     }, [currentSlide, slides]);
 
     useEffect(() => {
-        if (slides.length === 0) return;
+        if (slides.length < 2) return;
 
-        const interval = setInterval(() => {
+        const timeout = window.setTimeout(() => {
             setCurrentSlide((prev) => (prev + 1) % slides.length);
-        }, 5000);
+        }, 10000);
 
-        return () => clearInterval(interval);
-    }, [slides]);
+        return () => window.clearTimeout(timeout);
+    }, [currentSlide, slides]);
 
     if (loading) {
         return (
@@ -113,24 +113,18 @@ function Hero() {
                     animate={{ opacity: 1 }}
                     exit={{ opacity: 0 }}
                     transition={{
-                        duration: 0.8,
+                        duration: 1.2,
                         ease: "easeInOut",
                     }}
                 >
                     {/* Background Image */}
-                    <motion.img
+                    <img
                         src={slide.image}
                         alt={slide.title}
                         loading="eager"
                         decoding="async"
                         fetchPriority="high"
                         className="absolute inset-0 h-full w-full object-cover object-[center_60%]"
-                        initial={{ scale: 1 }}
-                        animate={{ scale: 1.08 }}
-                        transition={{
-                            duration: 6,
-                            ease: "easeInOut",
-                        }}
                     />
 
                     {/* Dark Overlay */}

@@ -83,9 +83,7 @@ class Property(models.Model):
         blank=True,
     )
 
-    short_description = models.CharField(
-        max_length=255,
-    )
+    short_description = models.TextField()
     description = models.TextField()
 
     property_type = models.ForeignKey(

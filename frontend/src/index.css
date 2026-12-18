@@ -19,6 +19,21 @@ body {
   color: var(--color-text);
 }
 
+/* Use the brand palette for page and nested scrollbars. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-brand-soft) var(--color-page);
+}
+
+*::-webkit-scrollbar { width: 10px; height: 10px; }
+*::-webkit-scrollbar-track { background: var(--color-page); }
+*::-webkit-scrollbar-thumb {
+  background: var(--color-brand-soft);
+  border: 2px solid var(--color-page);
+  border-radius: 999px;
+}
+*::-webkit-scrollbar-thumb:hover { background: var(--color-brand); }
+
 /* Public palette follows a calm 60/30/10 balance: warm neutral, forest green, gold. */
 .public-page { background-color: var(--color-page); color: var(--color-text); }
 .public-brand-surface { background-color: var(--color-brand); color: white; }

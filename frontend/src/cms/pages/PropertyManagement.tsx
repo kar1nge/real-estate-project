@@ -770,12 +770,13 @@ function PropertyManagement() {
                   Short description
                 </span>
 
-                <input
+                <textarea
                   value={form.short_description}
                   onChange={(event) =>
                     updateForm("short_description", event.target.value)
                   }
                   placeholder="A concise property summary"
+                  rows={4}
                   className={inputClass}
                 />
               </label>

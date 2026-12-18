@@ -59,7 +59,7 @@ def properties_page_fallback():
         property_type = escape(property_obj.property_type.name)
         location = escape(property_obj.location.name)
         description = escape(
-            property_obj.short_description or property_obj.description[:200]
+            (property_obj.short_description or property_obj.description)[:200]
         )
         price = f"KSh {property_obj.starting_price:,.0f}"
         units = property_obj.available_units
@@ -153,7 +153,7 @@ def frontend_index(request):
         ).select_related("location", "property_type", "status").prefetch_related("images").first()
         if property_obj:
             title = f"{property_obj.title} | NduKaWa Properties"
-            description = property_obj.short_description or property_obj.description[:155]
+            description = (property_obj.short_description or property_obj.description)[:155]
             image = property_obj.images.filter(is_active=True).order_by("display_order").first()
             image_url = request.build_absolute_uri(image.image.url) if image else preview_image_url
         else:
