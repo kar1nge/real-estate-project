@@ -22,18 +22,12 @@ function FeaturedProperties() {
         : publishedProperties
     ).slice(0, 9);
 
-    const cardLayouts = [
-        { className: "h-[clamp(24rem,45vw,30rem)] md:col-span-2 lg:col-span-12 lg:h-[clamp(26rem,34vw,30rem)]", variant: "showcase" as const, priority: true },
-        { className: "h-[clamp(22rem,42vw,26rem)] md:col-span-1 lg:col-span-4 lg:h-[clamp(15rem,19vw,16.25rem)]", variant: "featured" as const },
-        { className: "h-[clamp(22rem,42vw,26rem)] md:col-span-1 lg:col-span-8 lg:h-[clamp(15rem,19vw,16.25rem)]", variant: "featured" as const },
-        { className: "h-[clamp(23rem,44vw,28rem)] md:col-span-1 lg:col-span-8 lg:h-[clamp(17rem,22vw,18.75rem)]", variant: "featured" as const },
-        { className: "h-[clamp(23rem,44vw,28rem)] md:col-span-1 lg:col-span-4 lg:h-[clamp(17rem,22vw,18.75rem)]", variant: "compact" as const },
-        { className: "h-[clamp(24rem,46vw,30rem)] md:col-span-1 lg:col-span-9 lg:h-[clamp(19rem,25vw,21.25rem)]", variant: "featured" as const },
-        { className: "h-[clamp(24rem,46vw,30rem)] md:col-span-1 lg:col-span-3 lg:h-[clamp(19rem,25vw,21.25rem)]", variant: "compact" as const },
-        { className: "h-[clamp(22rem,42vw,26rem)] md:col-span-1 lg:col-span-4 lg:h-[clamp(16rem,20vw,17.5rem)]", variant: "compact" as const },
-        { className: "h-[clamp(22rem,42vw,26rem)] md:col-span-1 lg:col-span-8 lg:h-[clamp(16rem,20vw,17.5rem)]", variant: "featured" as const },
+    const cardRows = [
+        { start: 0, end: 2, size: "wide" as const, columns: "md:grid-cols-2" },
+        { start: 2, end: 5, size: "normal" as const, columns: "md:grid-cols-3" },
+        { start: 5, end: 7, size: "wide" as const, columns: "md:grid-cols-2" },
+        { start: 7, end: 9, size: "medium" as const, columns: "md:grid-cols-2" },
     ];
-
     useEffect(() => {
         const fetchProperties = async () => {
             try {
@@ -110,29 +104,28 @@ function FeaturedProperties() {
                 </div>
 
                 {/* Gallery */}
-                <div className="grid grid-cols-1 gap-[clamp(1rem,1.5vw,1.5rem)] md:grid-cols-2 lg:grid-cols-12">
-                    {homepageProperties.map((property, index) => {
-                        const layout = cardLayouts[index];
+                <div className="space-y-[clamp(1rem,1.5vw,1.5rem)]">
+                    {cardRows.map((row) => {
+                        const rowProperties = homepageProperties.slice(row.start, row.end);
+                        if (!rowProperties.length) return null;
                         return (
-                            <motion.div
-                                key={property.id}
-                                className={layout.className}
-                                initial={{ opacity: 0, y: 24, scale: 0.98 }}
-                                whileInView={{ opacity: 1, y: 0, scale: 1 }}
-                                viewport={{ once: true, amount: 0.25 }}
-                                transition={{ duration: 0.7, delay: index * 0.08, ease: "easeOut" }}
-                            >
-                                <PropertyCard
-                                    property={property}
-                                    variant={layout.variant}
-                                    priority={layout.priority}
-                                    wideImage={layout.className.includes("lg:col-span-12") || layout.className.includes("lg:col-span-8") || layout.className.includes("lg:col-span-9")}
-                                />
-                            </motion.div>
+                            <div key={row.start} className={"grid grid-cols-1 gap-[clamp(1rem,1.5vw,1.5rem)] " + row.columns}>
+                                {rowProperties.map((property, index) => (
+                                    <motion.div
+                                        key={property.id}
+                                        className="min-w-0"
+                                        initial={{ opacity: 0, y: 24 }}
+                                        whileInView={{ opacity: 1, y: 0 }}
+                                        viewport={{ once: true, amount: 0.25 }}
+                                        transition={{ duration: 0.7, delay: index * 0.08, ease: "easeOut" }}
+                                    >
+                                        <PropertyCard property={property} size={row.size} priority={row.start === 0} />
+                                    </motion.div>
+                                ))}
+                            </div>
                         );
                     })}
                 </div>
-
                 {/* Closing CTA */}
                 <motion.div
                     initial={{ opacity: 0, y: 30 }}

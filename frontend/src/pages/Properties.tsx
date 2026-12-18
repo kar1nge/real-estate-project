@@ -631,7 +631,7 @@ const currentLocationPage =
                                 {properties.map((property) => (
                                     <div
                                         key={property.id}
-                                        className="h-[clamp(24rem,45vw,32rem)]"
+                                        className="min-w-0"
                                     >
                                         <PropertyCard
                                             property={property}
