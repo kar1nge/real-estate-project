@@ -23,16 +23,17 @@ function FeaturedProperties() {
     ).slice(0, 9);
 
     const cardLayouts = [
-        { className: "md:col-span-2 lg:col-span-12", variant: "showcase" as const, priority: true },
-        { className: "h-[19rem] lg:col-span-4 lg:h-[clamp(16rem,20vw,17.25rem)]", variant: "tile" as const },
-        { className: "h-[19rem] lg:col-span-8 lg:h-[clamp(16rem,20vw,17.25rem)]", variant: "wide" as const },
-        { className: "h-[20rem] lg:col-span-8 lg:h-[clamp(18rem,23vw,19.75rem)]", variant: "wide" as const },
-        { className: "h-[20rem] lg:col-span-4 lg:h-[clamp(18rem,23vw,19.75rem)]", variant: "tile" as const },
-        { className: "h-[21rem] lg:col-span-9 lg:h-[clamp(20rem,26vw,22rem)]", variant: "wide" as const },
-        { className: "h-[21rem] lg:col-span-3 lg:h-[clamp(20rem,26vw,22rem)]", variant: "tile" as const },
-        { className: "h-[19rem] lg:col-span-4 lg:h-[clamp(17rem,21vw,18.5rem)]", variant: "tile" as const },
-        { className: "h-[19rem] lg:col-span-8 lg:h-[clamp(17rem,21vw,18.5rem)]", variant: "wide" as const },
+        { className: "h-[clamp(24rem,45vw,30rem)] md:col-span-2 lg:col-span-12 lg:h-[clamp(26rem,34vw,30rem)]", variant: "showcase" as const, priority: true },
+        { className: "h-[clamp(22rem,42vw,26rem)] md:col-span-1 lg:col-span-4 lg:h-[clamp(15rem,19vw,16.25rem)]", variant: "featured" as const },
+        { className: "h-[clamp(22rem,42vw,26rem)] md:col-span-1 lg:col-span-8 lg:h-[clamp(15rem,19vw,16.25rem)]", variant: "featured" as const },
+        { className: "h-[clamp(23rem,44vw,28rem)] md:col-span-1 lg:col-span-8 lg:h-[clamp(17rem,22vw,18.75rem)]", variant: "featured" as const },
+        { className: "h-[clamp(23rem,44vw,28rem)] md:col-span-1 lg:col-span-4 lg:h-[clamp(17rem,22vw,18.75rem)]", variant: "compact" as const },
+        { className: "h-[clamp(24rem,46vw,30rem)] md:col-span-1 lg:col-span-9 lg:h-[clamp(19rem,25vw,21.25rem)]", variant: "featured" as const },
+        { className: "h-[clamp(24rem,46vw,30rem)] md:col-span-1 lg:col-span-3 lg:h-[clamp(19rem,25vw,21.25rem)]", variant: "compact" as const },
+        { className: "h-[clamp(22rem,42vw,26rem)] md:col-span-1 lg:col-span-4 lg:h-[clamp(16rem,20vw,17.5rem)]", variant: "compact" as const },
+        { className: "h-[clamp(22rem,42vw,26rem)] md:col-span-1 lg:col-span-8 lg:h-[clamp(16rem,20vw,17.5rem)]", variant: "featured" as const },
     ];
+
     useEffect(() => {
         const fetchProperties = async () => {
             try {
@@ -109,15 +110,15 @@ function FeaturedProperties() {
                 </div>
 
                 {/* Gallery */}
-                <div className="grid grid-cols-1 items-start gap-[clamp(1rem,1.5vw,1.5rem)] md:grid-cols-2 lg:grid-cols-12">
+                <div className="grid grid-cols-1 gap-[clamp(1rem,1.5vw,1.5rem)] md:grid-cols-2 lg:grid-cols-12">
                     {homepageProperties.map((property, index) => {
                         const layout = cardLayouts[index];
                         return (
                             <motion.div
                                 key={property.id}
                                 className={layout.className}
-                                initial={{ opacity: 0, y: 24 }}
-                                whileInView={{ opacity: 1, y: 0 }}
+                                initial={{ opacity: 0, y: 24, scale: 0.98 }}
+                                whileInView={{ opacity: 1, y: 0, scale: 1 }}
                                 viewport={{ once: true, amount: 0.25 }}
                                 transition={{ duration: 0.7, delay: index * 0.08, ease: "easeOut" }}
                             >

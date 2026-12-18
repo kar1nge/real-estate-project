@@ -631,11 +631,11 @@ const currentLocationPage =
                                 {properties.map((property) => (
                                     <div
                                         key={property.id}
-                                        className="min-w-0"
+                                        className="h-[clamp(24rem,45vw,32rem)]"
                                     >
                                         <PropertyCard
                                             property={property}
-                                            variant="listing"
+                                            variant="featured"
                                         />
                                     </div>
                                 ))}
