@@ -19,7 +19,7 @@ function FittedCardImage({ src, alt, priority, wide }: { src?: string; alt: stri
                     aria-hidden="true"
                     loading={priority ? "eager" : "lazy"}
                     decoding="async"
-                    className="absolute inset-0 hidden h-full w-full scale-[1.35] object-cover opacity-80 blur-lg transition-transform duration-700 group-hover:scale-[1.4] motion-reduce:transform-none lg:block"
+                    className="absolute inset-0 hidden h-full w-full scale-[1.35] object-cover opacity-[0.45] blur-lg transition-transform duration-700 group-hover:scale-[1.4] motion-reduce:transform-none lg:block"
                 />
             )}
             {src && (
@@ -30,7 +30,7 @@ function FittedCardImage({ src, alt, priority, wide }: { src?: string; alt: stri
                     fetchPriority={priority ? "high" : "auto"}
                     decoding="async"
                     className={"absolute inset-0 h-full w-full object-cover transition-transform duration-700 motion-reduce:transform-none " +
-                        (wide ? "group-hover:scale-105 lg:object-contain lg:group-hover:scale-100" : "group-hover:scale-105")}
+                        (wide ? "group-hover:scale-105 lg:object-contain lg:scale-[1.04] lg:group-hover:scale-[1.06]" : "group-hover:scale-105")}
                 />
             )}
         </div>
