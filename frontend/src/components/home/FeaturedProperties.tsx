@@ -23,11 +23,11 @@ function FeaturedProperties() {
     ).slice(0, 9);
 
     const cardLayouts = [
-        { className: "lg:col-span-7", variant: "showcase" as const, priority: true },
-        { className: "lg:col-span-5", variant: "featured" as const },
-        { className: "lg:col-span-4", variant: "compact" as const },
+        { className: "lg:col-span-12", variant: "showcase" as const, priority: true },
         { className: "lg:col-span-4", variant: "featured" as const },
-        { className: "lg:col-span-4", variant: "compact" as const },
+        { className: "lg:col-span-8", variant: "featured" as const },
+        { className: "lg:col-span-6", variant: "featured" as const },
+        { className: "lg:col-span-6", variant: "compact" as const },
         { className: "lg:col-span-6", variant: "featured" as const },
         { className: "lg:col-span-6", variant: "compact" as const },
         { className: "lg:col-span-4", variant: "compact" as const },
