@@ -23,17 +23,16 @@ function FeaturedProperties() {
     ).slice(0, 9);
 
     const cardLayouts = [
-        { className: "h-[clamp(24rem,45vw,30rem)] md:col-span-2 lg:col-span-12 lg:h-[clamp(26rem,34vw,30rem)]", variant: "showcase" as const, priority: true },
-        { className: "h-[clamp(22rem,42vw,26rem)] md:col-span-1 lg:col-span-4 lg:h-[clamp(15rem,19vw,16.25rem)]", variant: "featured" as const },
-        { className: "h-[clamp(22rem,42vw,26rem)] md:col-span-1 lg:col-span-8 lg:h-[clamp(15rem,19vw,16.25rem)]", variant: "featured" as const },
-        { className: "h-[clamp(23rem,44vw,28rem)] md:col-span-1 lg:col-span-8 lg:h-[clamp(17rem,22vw,18.75rem)]", variant: "featured" as const },
-        { className: "h-[clamp(23rem,44vw,28rem)] md:col-span-1 lg:col-span-4 lg:h-[clamp(17rem,22vw,18.75rem)]", variant: "compact" as const },
-        { className: "h-[clamp(24rem,46vw,30rem)] md:col-span-1 lg:col-span-9 lg:h-[clamp(19rem,25vw,21.25rem)]", variant: "featured" as const },
-        { className: "h-[clamp(24rem,46vw,30rem)] md:col-span-1 lg:col-span-3 lg:h-[clamp(19rem,25vw,21.25rem)]", variant: "compact" as const },
-        { className: "h-[clamp(22rem,42vw,26rem)] md:col-span-1 lg:col-span-4 lg:h-[clamp(16rem,20vw,17.5rem)]", variant: "compact" as const },
-        { className: "h-[clamp(22rem,42vw,26rem)] md:col-span-1 lg:col-span-8 lg:h-[clamp(16rem,20vw,17.5rem)]", variant: "featured" as const },
+        { className: "lg:col-span-7", variant: "showcase" as const, priority: true },
+        { className: "lg:col-span-5", variant: "featured" as const },
+        { className: "lg:col-span-4", variant: "compact" as const },
+        { className: "lg:col-span-4", variant: "featured" as const },
+        { className: "lg:col-span-4", variant: "compact" as const },
+        { className: "lg:col-span-6", variant: "featured" as const },
+        { className: "lg:col-span-6", variant: "compact" as const },
+        { className: "lg:col-span-4", variant: "compact" as const },
+        { className: "lg:col-span-8", variant: "featured" as const },
     ];
-
     useEffect(() => {
         const fetchProperties = async () => {
             try {

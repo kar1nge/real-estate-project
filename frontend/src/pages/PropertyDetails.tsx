@@ -175,7 +175,7 @@ function PropertyDetails() {
       {/* Property Hero */}
       <section className="px-[clamp(1rem,3vw,2.5rem)] pt-5 sm:pt-6">
         <div className="mx-auto w-full max-w-[1800px]">
-          <div className="relative h-[clamp(25rem,52vw,40rem)] overflow-hidden rounded-[28px] sm:rounded-[36px]">
+          <div className="relative h-[clamp(25rem,52vw,40rem)] overflow-hidden rounded-[28px] bg-[#18352F] sm:rounded-[36px]">
             {property.images?.[0]?.image ? (
               <AnimatedImage
                 src={property.images[0].image}
@@ -183,7 +183,7 @@ function PropertyDetails() {
                 loading="eager"
                 fetchPriority="high"
                 frameClassName="absolute inset-0"
-                className="absolute inset-0 h-full w-full object-cover"
+                className="absolute inset-0 h-full w-full object-contain"
               />
             ) : (
               <div className="absolute inset-0 bg-neutral-200" />
@@ -417,7 +417,7 @@ function PropertyDetails() {
                                     inset-0
                                     h-full
                                     w-full
-                                    object-cover
+                                    object-contain
                                     transition-opacity
                                     duration-500
                                 "
@@ -867,7 +867,7 @@ function PropertyDetails() {
                 .map((similarProperty) => (
                   <div
                     key={similarProperty.id}
-                    className="h-[clamp(15rem,25vw,19rem)]"
+                    className="min-w-0"
                   >
                     <PropertyCard
                       property={similarProperty}
