@@ -6,19 +6,20 @@ interface PropertyCardProps {
     property: Property;
     variant: "showcase" | "featured" | "compact";
     priority?: boolean;
+    wideImage?: boolean;
 }
 
-function FittedCardImage({ src, alt, priority }: { src?: string; alt: string; priority: boolean }) {
+function FittedCardImage({ src, alt, priority, wide }: { src?: string; alt: string; priority: boolean; wide: boolean }) {
     return (
         <div className="absolute inset-0 overflow-hidden bg-[#18352F]">
-            {src && (
+            {src && wide && (
                 <img
                     src={src}
                     alt=""
                     aria-hidden="true"
                     loading={priority ? "eager" : "lazy"}
                     decoding="async"
-                    className="absolute inset-0 h-full w-full scale-110 object-cover opacity-50 blur-xl"
+                    className="absolute inset-0 hidden h-full w-full scale-125 object-cover opacity-90 blur-lg transition-transform duration-700 group-hover:scale-[1.3] motion-reduce:transform-none lg:block"
                 />
             )}
             {src && (
@@ -28,7 +29,8 @@ function FittedCardImage({ src, alt, priority }: { src?: string; alt: string; pr
                     loading={priority ? "eager" : "lazy"}
                     fetchPriority={priority ? "high" : "auto"}
                     decoding="async"
-                    className="absolute inset-0 h-full w-full object-contain"
+                    className={"absolute inset-0 h-full w-full object-cover transition-transform duration-700 motion-reduce:transform-none " +
+                        (wide ? "group-hover:scale-105 lg:object-contain lg:group-hover:scale-100" : "group-hover:scale-105")}
                 />
             )}
         </div>
@@ -38,6 +40,7 @@ function PropertyCard({
     property,
     variant,
     priority = false,
+    wideImage = false,
 }: PropertyCardProps) {
     const image = property.images[0]?.image;
     const imageAlt =
@@ -65,7 +68,7 @@ function PropertyCard({
                         rounded-[32px]
                     "
                 >
-                    <FittedCardImage src={image} alt={imageAlt} priority={priority} />
+                    <FittedCardImage src={image} alt={imageAlt} priority={priority} wide={wideImage} />
 
                     <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
 
@@ -152,7 +155,7 @@ function PropertyCard({
                         rounded-[28px]
                     "
                 >
-                    <FittedCardImage src={image} alt={imageAlt} priority={priority} />
+                    <FittedCardImage src={image} alt={imageAlt} priority={priority} wide={wideImage} />
 
                     <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent" />
 
@@ -236,7 +239,7 @@ function PropertyCard({
                         rounded-[24px]
                     "
                 >
-                    <FittedCardImage src={image} alt={imageAlt} priority={priority} />
+                    <FittedCardImage src={image} alt={imageAlt} priority={priority} wide={wideImage} />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent" />
                     {/* Property Type */}
                     <div className="absolute left-5 top-5">

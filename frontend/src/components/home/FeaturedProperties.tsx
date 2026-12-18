@@ -126,6 +126,7 @@ function FeaturedProperties() {
                                     property={property}
                                     variant={layout.variant}
                                     priority={layout.priority}
+                                    wideImage={layout.className.includes("lg:col-span-12") || layout.className.includes("lg:col-span-8") || layout.className.includes("lg:col-span-9")}
                                 />
                             </motion.div>
                         );
