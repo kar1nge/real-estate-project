@@ -10,6 +10,8 @@ export default function BlogPost() {
   const [error, setError] = useState(false);
   useEffect(() => {
     let active = true;
+    setPost(null);
+    setError(false);
     getBlogPost(slug).then((item) => { if (active) setPost(item); }).catch(() => { if (active) setError(true); });
     return () => { active = false; };
   }, [slug]);

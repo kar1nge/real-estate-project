@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { isAxiosError } from "axios";
 import Navbar from "../components/layout/Navbar";
 import Footer from "../components/layout/Footer";
 import hero from "../assets/images/hero.jpg"
@@ -43,6 +44,7 @@ function Properties() {
     const [maximumPrice, setMaximumPrice] = useState("");
     const [currentPage, setCurrentPage] = useState(1);
     const [totalProperties, setTotalProperties] = useState(0);
+    const [pagination, setPagination] = useState({ totalPages: 1, pageSize: 9 });
     const [availabilityView, setAvailabilityView] = useState<"available" | "sold-out">("available");
 
 const [locationPage, setLocationPage] = useState(0);
@@ -106,40 +108,34 @@ const currentLocationPage =
         loadFilterOptions();
     }, []);
 
-    /*
-     * Load properties whenever active filters change.
-     */
     useEffect(() => {
-        const loadProperties = async () => {
-            setLoading(true);
-            setError("");
-
-            try {
-                const data = await getProperties({
-                    ...activeFilters,
-                    ...(availabilityView === "available"
-                        ? { available_units__gt: 0 }
-                        : { available_units: 0 }),
-                    page: currentPage,
-                });
-
-                setProperties(data.results);
-                setTotalProperties(data.count);
-            } catch (err) {
-                console.error(
-                    "Error loading properties:",
-                    err
-                );
-
-                setError(
-                    "We couldn't load the properties right now."
-                );
-            } finally {
-                setLoading(false);
+        let active = true;
+        setLoading(true);
+        setError("");
+        getProperties({
+            ...activeFilters,
+            ...(availabilityView === "available" ? { available_units__gt: 0 } : { available_units: 0 }),
+            page: currentPage,
+        }).then((data) => {
+            if (!active) return;
+            const pageSize = data.page_size ?? 9;
+            const totalPages = Math.max(1, data.total_pages ?? Math.ceil(data.count / pageSize));
+            setTotalProperties(data.count);
+            setPagination({ totalPages, pageSize });
+            if (currentPage > totalPages) {
+                setCurrentPage(totalPages);
+                return;
             }
-        };
-
-        loadProperties();
+            setProperties(data.results);
+        }).catch((err: unknown) => {
+            if (!active) return;
+            if (isAxiosError(err) && err.response?.status === 404 && currentPage > 1) {
+                setCurrentPage(1);
+                return;
+            }
+            setError("We couldn't load the properties right now.");
+        }).finally(() => { if (active) setLoading(false); });
+        return () => { active = false; };
     }, [activeFilters, availabilityView, currentPage]);
 
     const applyFilters = (selectedLocation = location) => {
@@ -201,54 +197,21 @@ const currentLocationPage =
     const activeFilterCount = Object.keys(activeFilters).length;
     const hasActiveFilters = activeFilterCount > 0;
 
-    // Keep this aligned with Django REST Framework's configured page size.
-    const pageSize = 9;
+    const { totalPages } = pagination;
 
-    const totalPages = Math.ceil(
-        totalProperties / pageSize
-    );
-
-    const getPageNumbers = () => {
-        const pages: (number | "...")[] = [];
-
-        if (totalPages <= 5) {
-            for (let page = 1; page <= totalPages; page++) {
-                pages.push(page);
-            }
-
-            return pages;
-        }
-
-        pages.push(1);
-
-        if (currentPage > 4) {
-            pages.push("...");
-        }
-
-        const startPage = Math.max(2, currentPage - 1);
-        const endPage = Math.min(
-            totalPages - 1,
-            currentPage + 1
-        );
-
-        for (
-            let page = startPage;
-            page <= endPage;
-            page++
-        ) {
-            pages.push(page);
-        }
-
-        if (currentPage < totalPages - 3) {
-            pages.push("...");
-        }
-
-        pages.push(totalPages);
-
-        return pages;
+    const getPageNumbers = (): (number | "...")[] => {
+        const visible = new Set([1, totalPages, currentPage - 1, currentPage, currentPage + 1]);
+        if (totalPages <= 5) for (let n = 1; n <= totalPages; n++) visible.add(n);
+        const numbers = [...visible].filter((n) => n >= 1 && n <= totalPages).sort((a, b) => a - b);
+        const result: (number | "...")[] = [];
+        numbers.forEach((number, index) => {
+            const previous = numbers[index - 1];
+            if (previous && number - previous === 2) result.push(previous + 1);
+            else if (previous && number - previous > 2) result.push("...");
+            result.push(number);
+        });
+        return result;
     };
-
-
 
     return (
         <main className="min-h-screen bg-white text-neutral-950">
@@ -645,128 +608,24 @@ const currentLocationPage =
                         )}
                 </div>
                 {totalPages > 1 && (
-                    <div className="mt-10 flex items-center justify-center gap-1.5">
-
-                        {/* Previous */}
-                        <button
-                            type="button"
-                            onClick={() =>
-                                setCurrentPage((page) =>
-                                    Math.max(page - 1, 1)
-                                )
-                            }
-                            disabled={currentPage === 1}
-                            aria-label="Previous page"
-                            className="
-                flex
-                h-10
-                min-w-10
-                items-center
-                justify-center
-                rounded-full
-                border
-                border-neutral-200
-                px-3
-                text-sm
-                text-neutral-600
-                transition-all
-                duration-200
-                hover:border-neutral-400
-                hover:text-neutral-950
-                disabled:cursor-not-allowed
-                disabled:opacity-30
-            "
-                        >
-                            ←
-                        </button>
-
-                        {/* Page Numbers */}
-                        {getPageNumbers().map((page, index) =>
-                            page === "..." ? (
-                                <span
-                                    key={`ellipsis-${index}`}
-                                    className="
-                        flex
-                        h-10
-                        min-w-8
-                        items-center
-                        justify-center
-                        px-1
-                        text-sm
-                        text-neutral-400
-                    "
-                                >
-                                    …
-                                </span>
+                    <nav aria-label="Property pages" className="mt-10 rounded-2xl border border-[#cadbd2] bg-[#eff5f0] p-4 shadow-sm sm:p-6">
+                        <div className="flex flex-wrap items-center justify-between gap-3">
+                            <div>
+                                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#42665B]">More properties</p>
+                                <p className="mt-1 text-lg font-medium text-[#18352F]" aria-live="polite">Page {currentPage} of {totalPages}</p>
+                            </div>
+                            <p className="text-sm text-[#42665B]">Showing {Math.min((currentPage - 1) * pagination.pageSize + 1, totalProperties)}–{Math.min(currentPage * pagination.pageSize, totalProperties)} of {totalProperties}</p>
+                        </div>
+                        <div className="mt-5 flex flex-wrap items-center gap-2">
+                            <button type="button" disabled={currentPage <= 1 || loading} onClick={() => setCurrentPage((n) => n - 1)} className="min-h-11 rounded-full border border-[#42665B] bg-white px-4 text-sm font-medium text-[#18352F] transition hover:bg-[#dce9df] disabled:cursor-not-allowed disabled:opacity-40">← Previous</button>
+                            {getPageNumbers().map((number, index) => number === "..." ? (
+                                <span key={`gap-${index}`} className="px-1 text-[#42665B]">…</span>
                             ) : (
-                                <button
-                                    key={page}
-                                    type="button"
-                                    onClick={() =>
-                                        setCurrentPage(page)
-                                    }
-                                    aria-label={`Go to page ${page}`}
-                                    aria-current={
-                                        currentPage === page
-                                            ? "page"
-                                            : undefined
-                                    }
-                                    className={`
-                        flex
-                        h-10
-                        min-w-10
-                        items-center
-                        justify-center
-                        rounded-full
-                        px-3
-                        text-sm
-                        transition-all
-                        duration-200
-                        ${currentPage === page
-                                            ? "bg-neutral-950 text-white"
-                                            : "text-neutral-500 hover:bg-neutral-100 hover:text-neutral-950"
-                                        }
-                    `}
-                                >
-                                    {page}
-                                </button>
-                            )
-                        )}
-
-                        {/* Next */}
-                        <button
-                            type="button"
-                            onClick={() =>
-                                setCurrentPage((page) =>
-                                    Math.min(page + 1, totalPages)
-                                )
-                            }
-                            disabled={currentPage === totalPages}
-                            aria-label="Next page"
-                            className="
-                flex
-                h-10
-                min-w-10
-                items-center
-                justify-center
-                rounded-full
-                border
-                border-neutral-200
-                px-3
-                text-sm
-                text-neutral-600
-                transition-all
-                duration-200
-                hover:border-neutral-400
-                hover:text-neutral-950
-                disabled:cursor-not-allowed
-                disabled:opacity-30
-            "
-                        >
-                            →
-                        </button>
-
-                    </div>
+                                <button key={number} type="button" aria-label={`Go to page ${number}`} aria-current={number === currentPage ? "page" : undefined} disabled={loading} onClick={() => setCurrentPage(number)} className={"flex min-h-11 min-w-11 items-center justify-center rounded-full px-3 text-base font-medium transition " + (number === currentPage ? "bg-[#18352F] text-white shadow-sm" : "border border-[#cadbd2] bg-white text-[#18352F] hover:bg-[#dce9df]")}>{number}</button>
+                            ))}
+                            <button type="button" disabled={currentPage >= totalPages || loading} onClick={() => setCurrentPage((n) => n + 1)} className="min-h-11 rounded-full bg-[#18352F] px-5 text-sm font-medium text-white transition hover:bg-[#31594c] disabled:cursor-not-allowed disabled:opacity-40">Next →</button>
+                        </div>
+                    </nav>
                 )}
                 {/* Locations */}
 <section className="border-t border-neutral-200 bg-neutral-50 px-[clamp(1rem,4vw,2.5rem)] py-[clamp(2rem,4vw,3rem)]">

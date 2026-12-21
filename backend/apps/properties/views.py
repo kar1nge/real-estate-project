@@ -17,6 +17,8 @@ from rest_framework.parsers import (
 from rest_framework.permissions import AllowAny, IsAdminUser
 from rest_framework.response import Response
 
+from .pagination import PropertyPagination
+
 from .models import (
     Property,
     PropertyImage,
@@ -68,6 +70,7 @@ def public_property_list_queryset():
 
 class PropertyListAPIView(generics.ListAPIView):
     serializer_class = PropertyListSerializer
+    pagination_class = PropertyPagination
 
     def get_queryset(self):
         return public_property_list_queryset()
