@@ -1,5 +1,7 @@
 from django.contrib import admin
-from .models import TeamMember
+from .models import TeamMember, TeamPosition
+
+admin.site.register(TeamPosition)
 
 
 @admin.register(TeamMember)

@@ -107,7 +107,7 @@ function PropertyManagement() {
   const [imageUpdatingId, setImageUpdatingId] = useState<number | null>(null);
   const [imageError, setImageError] = useState<string | null>(null);
   const [pendingImages, setPendingImages] = useState<File[]>([]);
-  const [optionEditor, setOptionEditor] = useState<"type" | "amenity" | null>(null);
+  const [optionEditor, setOptionEditor] = useState<"type" | "amenity" | "location" | null>(null);
   const [optionName, setOptionName] = useState("");
   const [optionSaving, setOptionSaving] = useState(false);
   const [optionError, setOptionError] = useState("");
@@ -396,7 +396,7 @@ function PropertyManagement() {
     }));
   };
 
-  const handleCreateOption = async (kind: "type" | "amenity") => {
+  const handleCreateOption = async (kind: "type" | "amenity" | "location") => {
     const name = optionName.trim();
     if (!name) {
       setOptionError("Enter a name first.");
@@ -407,7 +407,7 @@ function PropertyManagement() {
     setOptionError("");
     try {
       const option = await createPropertyOption(
-        kind === "type" ? "property-types" : "amenities",
+        kind === "type" ? "property-types" : kind === "location" ? "locations" : "amenities",
         name,
       );
       if (kind === "type") {
@@ -415,6 +415,9 @@ function PropertyManagement() {
           [...current, option].sort((a, b) => a.name.localeCompare(b.name)),
         );
         updateForm("property_type", option.id);
+      } else if (kind === "location") {
+        setLocations((current) => [...current, option].sort((a, b) => a.name.localeCompare(b.name)));
+        updateForm("location", option.id);
       } else {
         setAmenities((current) =>
           [...current, option].sort((a, b) => a.name.localeCompare(b.name)),
@@ -581,16 +584,18 @@ function PropertyManagement() {
         if (queuedImages.length) {
           setImageUploading(true);
           const failedImages: File[] = [];
+          const uploadErrors: string[] = [];
           for (const file of queuedImages) {
             try {
               await uploadPropertyImage(createdProperty.id, file);
-            } catch {
+            } catch (error) {
               failedImages.push(file);
+              if (error instanceof Error) uploadErrors.push(error.message);
             }
           }
           setPendingImages(failedImages);
           if (failedImages.length) {
-            setImageError(`${failedImages.length} image${failedImages.length === 1 ? "" : "s"} could not upload. Retry below; the property remains a draft.`);
+            setImageError(`${failedImages.length} image${failedImages.length === 1 ? "" : "s"} could not upload. ${[...new Set(uploadErrors)].join(" ")} The property remains a draft.`);
             setSuccessMessage("Property saved as a draft.");
             await loadProperties(1);
             return;
@@ -626,17 +631,19 @@ function PropertyManagement() {
     setImageUploading(true);
     setImageError(null);
     const failedImages: File[] = [];
+    const uploadErrors: string[] = [];
     for (const file of pendingImages) {
       try {
         await uploadPropertyImage(propertyId, file);
-      } catch {
+      } catch (error) {
         failedImages.push(file);
+        if (error instanceof Error) uploadErrors.push(error.message);
       }
     }
     setPendingImages(failedImages);
     await loadProperties(1);
     if (failedImages.length) {
-      setImageError(`${failedImages.length} image${failedImages.length === 1 ? "" : "s"} still could not upload. Try again.`);
+      setImageError(`${failedImages.length} image${failedImages.length === 1 ? "" : "s"} still could not upload. ${[...new Set(uploadErrors)].join(" ")}`);
     } else {
       setSuccessMessage("All selected images uploaded. The property is still a draft; publish it when ready.");
     }
@@ -899,12 +906,13 @@ function PropertyManagement() {
                 </span>
 
                 <input
-                  type="number"
-                  min="0"
-                  value={form.starting_price}
-                  onChange={(event) =>
-                    updateForm("starting_price", event.target.value)
-                  }
+                  type="text"
+                  inputMode="decimal"
+                  value={form.starting_price.replace(/\B(?=(\d{3})+(?!\d))/g, ",")}
+                  onChange={(event) => {
+                    const value = event.target.value.replace(/,/g, "");
+                    if (/^\d{0,10}(\.\d{0,2})?$/.test(value)) updateForm("starting_price", value);
+                  }}
                   placeholder="0"
                   className={inputClass}
                 />
@@ -991,9 +999,10 @@ function PropertyManagement() {
 
           {activeSection === "location" && (
             <div className="grid gap-4 px-5 pb-6 sm:grid-cols-2 sm:px-7">
-              <label>
-                <span className="mb-1.5 block text-xs font-medium text-[#4A4A4A]">
+              <div>
+                <span className="mb-1.5 flex items-center justify-between gap-2 text-xs font-medium text-[#4A4A4A]">
                   Location
+                  <button type="button" onClick={() => { setOptionEditor(optionEditor === "location" ? null : "location"); setOptionName(""); setOptionError(""); }} className="text-[11px] text-[#9B7B4B] underline">+ Add location</button>
                 </span>
 
                 <select
@@ -1014,7 +1023,12 @@ function PropertyManagement() {
                     </option>
                   ))}
                 </select>
-              </label>
+                {optionEditor === "location" && <span className="mt-2 block rounded-md border p-3">
+                  <input aria-label="New location name" value={optionName} maxLength={100} onChange={(event) => setOptionName(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); void handleCreateOption("location"); } }} placeholder="New location" className={inputClass} />
+                  <button type="button" disabled={optionSaving} onClick={() => void handleCreateOption("location")} className="mt-2 rounded-md bg-[#232323] px-3 py-2 text-xs text-white">{optionSaving ? "Adding…" : "Add location"}</button>
+                  {optionError && <span role="alert" className="mt-2 block text-xs text-red-700">{optionError}</span>}
+                </span>}
+              </div>
 
               <label>
                 <span className="mb-1.5 block text-xs font-medium text-[#4A4A4A]">

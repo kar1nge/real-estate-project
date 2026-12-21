@@ -142,15 +142,15 @@ const currentLocationPage =
         loadProperties();
     }, [activeFilters, availabilityView, currentPage]);
 
-    const applyFilters = () => {
+    const applyFilters = (selectedLocation = location) => {
         const filters: PropertyFilters = {};
 
         if (search.trim()) {
             filters.search = search.trim();
         }
 
-        if (location) {
-            filters.location__slug = location;
+        if (selectedLocation) {
+            filters.location__slug = selectedLocation;
         }
 
         if (propertyType) {
@@ -309,9 +309,11 @@ const currentLocationPage =
                         <input
                             type="text"
                             value={search}
-                            onChange={(event) =>
-                                setSearch(event.target.value)
-                            }
+                            onChange={(event) => {
+                                const value = event.target.value;
+                                if (search && !value.trim()) clearFilters();
+                                else setSearch(value);
+                            }}
                             onKeyDown={(event) => {
                                 if (event.key === "Enter") {
                                     applyFilters();
@@ -775,9 +777,10 @@ const currentLocationPage =
                 Explore by location
             </p>
 
-            <h2 className="mt-2 text-2xl font-light tracking-tight sm:text-3xl">
-                Find properties across Nairobi
-            </h2>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+                <h2 className="mt-2 text-2xl font-light tracking-tight sm:text-3xl">Find properties across Nairobi</h2>
+                {(location || activeFilters.location__slug) && <button type="button" onClick={() => { setLocation(""); applyFilters(""); }} className="rounded-full border border-neutral-300 bg-white px-4 py-2 text-sm text-neutral-700 hover:border-neutral-600">Clear location</button>}
+            </div>
         </div>
 
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
@@ -826,8 +829,7 @@ const currentLocationPage =
                     type="button"
                     onClick={() => {
                         setLocation(location.slug);
-                        setCurrentPage(1);
-                        applyFilters();
+                        applyFilters(location.slug);
                     }}
                     className="
                         group

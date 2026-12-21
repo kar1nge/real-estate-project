@@ -146,10 +146,12 @@ class FeaturedPropertyAPIView(generics.ListAPIView):
         return public_property_list_queryset().filter(featured=True)
 
 
-class LocationListAPIView(generics.ListAPIView):
+class LocationListAPIView(generics.ListCreateAPIView):
     serializer_class = LocationSerializer
-
     pagination_class = None
+
+    def get_permissions(self):
+        return [AllowAny()] if self.request.method == "GET" else [IsAdminUser()]
 
     queryset = (
         Location.objects

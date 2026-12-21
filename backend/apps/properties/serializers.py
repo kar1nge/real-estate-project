@@ -1,4 +1,5 @@
 from rest_framework import serializers
+from django.utils.text import slugify
 
 from .models import (
     Location,
@@ -14,6 +15,13 @@ from .models import (
 
 
 class LocationSerializer(serializers.ModelSerializer):
+    def validate(self, attrs):
+        if self.instance is None and not attrs.get("slug"):
+            slug = slugify(attrs.get("name", ""))
+            if not slug or Location.objects.filter(slug=slug).exists():
+                raise serializers.ValidationError({"name": "A location with this name already exists or the name is invalid."})
+        return attrs
+
     property_count = serializers.IntegerField(
         read_only=True
     )

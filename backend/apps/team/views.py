@@ -1,8 +1,8 @@
 from rest_framework import generics
 from rest_framework.permissions import IsAdminUser
 
-from .models import TeamMember
-from .serializers import TeamMemberSerializer
+from .models import TeamMember, TeamPosition
+from .serializers import TeamMemberSerializer, TeamPositionSerializer
 
 
 class TeamMemberListAPIView(
@@ -46,3 +46,10 @@ class TeamMemberManagementDetailAPIView(generics.RetrieveUpdateAPIView):
     serializer_class = TeamMemberSerializer
     permission_classes = [IsAdminUser]
     queryset = TeamMember.objects.all()
+
+
+class TeamPositionManagementAPIView(generics.ListCreateAPIView):
+    queryset = TeamPosition.objects.all()
+    serializer_class = TeamPositionSerializer
+    permission_classes = [IsAdminUser]
+    pagination_class = None

@@ -68,7 +68,7 @@ async function responseError(response: Response, fallback: string): Promise<Erro
 }
 
 export async function createPropertyOption(
-    kind: "property-types" | "amenities",
+    kind: "property-types" | "amenities" | "locations",
     name: string,
 ): Promise<PropertyOption> {
     const response = await fetch(`${OPTIONS_API_URL}${kind}/`, {
@@ -204,6 +204,7 @@ export async function uploadPropertyImage(
         }
     );
 
+    if (response.status === 413) throw new Error("This image is too large to upload. Choose a smaller image and try again.");
     const responseData = await response.json().catch(() => null);
     if (!response.ok) {
         const details = responseData && typeof responseData === "object"
@@ -255,7 +256,7 @@ export async function updatePropertyImage(
     );
 
     if (!response.ok) {
-        throw new Error("Failed to update property image.");
+        throw new Error(response.status === 413 ? "This image is too large to upload. Choose a smaller image and try again." : "Failed to update property image.");
     }
 
     return response.json();

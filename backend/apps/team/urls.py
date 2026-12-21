@@ -5,9 +5,11 @@ from .views import (
     TeamMemberDetailAPIView,
     TeamMemberManagementListAPIView,
     TeamMemberManagementDetailAPIView,
+    TeamPositionManagementAPIView,
 )
 
 urlpatterns = [
+    path("positions/", TeamPositionManagementAPIView.as_view()),
     path("manage/", TeamMemberManagementListAPIView.as_view()),
     path("manage/<int:pk>/", TeamMemberManagementDetailAPIView.as_view()),
     path(

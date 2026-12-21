@@ -18,7 +18,6 @@ class TeamMember(models.Model):
 
     position = models.CharField(
         max_length=50,
-        choices=POSITION_CHOICES,
     )
 
     bio = models.TextField()
@@ -64,5 +63,20 @@ class TeamMember(models.Model):
     class Meta:
         ordering = ["display_order", "name"]
 
+    def get_position_display(self):
+        position = TeamPosition.objects.filter(code=self.position).first()
+        return position.name if position else dict(self.POSITION_CHOICES).get(self.position, self.position)
+
     def __str__(self):
         return f"{self.name} - {self.get_position_display()}"
+
+
+class TeamPosition(models.Model):
+    code = models.CharField(max_length=50, unique=True)
+    name = models.CharField(max_length=100, unique=True)
+
+    class Meta:
+        ordering = ["name"]
+
+    def __str__(self):
+        return self.name
