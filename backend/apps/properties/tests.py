@@ -35,3 +35,29 @@ class PropertyPaginationTests(SimpleTestCase):
         self.assertEqual(response.data["page_size"], 9)
         self.assertEqual(response.data["total_pages"], 2)
         self.assertIsNone(response.data["next"])
+
+
+class CmsPropertyPaginationTests(APITestCase):
+    def test_second_page_reports_two_pages(self):
+        from .models import Property, PropertyType, PropertyStatus
+
+        staff = get_user_model().objects.create_user(username="pagination-staff", is_staff=True)
+        location = Location.objects.create(name="Test location")
+        property_type = PropertyType.objects.create(name="Apartment")
+        status = PropertyStatus.objects.create(name="Available")
+        for n in range(10):
+            Property.objects.create(
+                title=f"Property {n}", short_description="Summary", description="Description",
+                property_type=property_type, status=status, location=location,
+                starting_price=1000000, bedrooms=2, bathrooms=1,
+            )
+        self.client.force_authenticate(staff)
+        first = self.client.get("/api/properties/manage/")
+        second = self.client.get("/api/properties/manage/?page=2")
+        self.assertEqual(first.status_code, 200)
+        self.assertEqual(second.status_code, 200)
+        self.assertEqual(first.data["total_pages"], 2)
+        self.assertEqual(second.data["page"], 2)
+        self.assertEqual(second.data["total_pages"], 2)
+        self.assertEqual(len(second.data["results"]), 1)
+        self.assertIsNone(second.data["next"])

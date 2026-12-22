@@ -121,7 +121,7 @@ function PropertyManagement() {
 
       setProperties(data.results);
       setPropertyPage(data);
-      setCurrentPage(page);
+      setCurrentPage(data.page ?? page);
     } catch {
       setError("Unable to load properties.");
     } finally {
@@ -2003,7 +2003,7 @@ function PropertyManagement() {
           {!loading && !error && propertyPage && propertyPage.count > 0 && (
             <div className="mt-6 flex items-center justify-between border-t border-[#ECE9E3] pt-4">
               <p className="text-xs text-[#77736C]">
-                Page {currentPage} of {Math.ceil(propertyPage.count / 12)}
+                Page {currentPage} of {Math.max(1, propertyPage.total_pages ?? Math.ceil(propertyPage.count / (propertyPage.page_size ?? 9)))}
               </p>
 
               <div className="flex items-center gap-2">

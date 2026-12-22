@@ -261,6 +261,7 @@ class PropertyManagementListCreateAPIView(
 ):
     serializer_class = PropertyManagementSerializer
     permission_classes = [IsAdminUser]
+    pagination_class = PropertyPagination
 
     queryset = Property.objects.all()
 

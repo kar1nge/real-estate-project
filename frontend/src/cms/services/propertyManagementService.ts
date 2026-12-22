@@ -35,6 +35,9 @@ export interface PropertyManagementData {
 
 export interface PaginatedProperties {
     count: number;
+    page?: number;
+    page_size?: number;
+    total_pages?: number;
     next: string | null;
     previous: string | null;
     results: Property[];
