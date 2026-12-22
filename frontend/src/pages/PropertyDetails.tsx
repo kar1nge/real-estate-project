@@ -10,6 +10,7 @@ import type { Property } from "../types/property";
 import { getProperty } from "../services/propertyService";
 import VirtualTourViewer from "../components/properties/VirtualTourViewer";
 import AnimatedImage from "../components/ui/AnimatedImage";
+import PropertyAreaBadge from "../components/properties/PropertyAreaBadge";
 
 function getYoutubeEmbedUrl(url: string | null) {
   if (!url) return null;
@@ -200,9 +201,9 @@ function PropertyDetails() {
             </div>
 
             {/* Hero information */}
-            <div className="absolute inset-x-5 bottom-5 text-white sm:inset-x-8 sm:bottom-8 lg:inset-x-10 lg:bottom-10">
+            <div className="absolute inset-x-5 bottom-5 flex items-end justify-between gap-3 text-white sm:inset-x-8 sm:bottom-8 lg:inset-x-10 lg:bottom-10">
               {/* Property identity */}
-              <div className="max-w-3xl">
+              <div className="min-w-0 max-w-3xl">
                 <p className="text-xs uppercase tracking-[0.22em] text-white/65 sm:text-sm">
                   {property.location.name}
                 </p>
@@ -212,6 +213,7 @@ function PropertyDetails() {
                 </h1>
 
               </div>
+              <PropertyAreaBadge property={property} />
             </div>
           </div>
           <div className="flex items-center px-1 py-3 lg:px-4">

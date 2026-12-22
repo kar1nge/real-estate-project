@@ -31,6 +31,8 @@ interface FormState {
   available_units: string;
   bedrooms: string;
   bathrooms: string;
+  area: string;
+  area_unit: "sqft" | "sqm" | "acre" | "ha";
   location: number | "";
   google_maps_url: string;
   featured: boolean;
@@ -52,6 +54,8 @@ const emptyForm: FormState = {
   available_units: "1",
   bedrooms: "",
   bathrooms: "",
+  area: "",
+  area_unit: "sqft",
   location: "",
   google_maps_url: "",
   featured: false,
@@ -362,6 +366,8 @@ function PropertyManagement() {
       available_units: property.available_units.toString(),
       bedrooms: property.bedrooms.toString(),
       bathrooms: property.bathrooms.toString(),
+      area: property.area ?? "",
+      area_unit: property.area_unit ?? "sqft",
       location:
         typeof property.location === "number"
           ? property.location
@@ -538,6 +544,8 @@ function PropertyManagement() {
     available_units: Number(form.available_units),
     bedrooms: Number(form.bedrooms),
     bathrooms: Number(form.bathrooms),
+    area: form.area.trim() || null,
+    area_unit: form.area_unit,
     location: Number(form.location),
     google_maps_url: form.google_maps_url.trim(),
     featured: form.featured,
@@ -971,6 +979,20 @@ function PropertyManagement() {
                 />
               </label>
 
+              <label>
+                <span className="mb-1.5 block text-xs font-medium text-[#4A4A4A]">Property area (optional)</span>
+                <input type="number" min="0.01" step="0.01" value={form.area}
+                  onChange={(event) => updateForm("area", event.target.value)} className={inputClass} placeholder="e.g. 1500" />
+              </label>
+              <label>
+                <span className="mb-1.5 block text-xs font-medium text-[#4A4A4A]">Area unit</span>
+                <select value={form.area_unit} onChange={(event) => updateForm("area_unit", event.target.value as FormState["area_unit"])} className={inputClass}>
+                  <option value="sqft">Square feet (ft²)</option>
+                  <option value="sqm">Square metres (m²)</option>
+                  <option value="acre">Acres</option>
+                  <option value="ha">Hectares</option>
+                </select>
+              </label>
               <label>
                 <span className="mb-1.5 block text-xs font-medium text-[#4A4A4A]">
                   Completion date

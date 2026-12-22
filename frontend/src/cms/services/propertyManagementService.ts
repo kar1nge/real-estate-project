@@ -22,6 +22,8 @@ export interface PropertyManagementData {
     available_units: number;
     bedrooms: number;
     bathrooms: number;
+    area: string | null;
+    area_unit: "sqft" | "sqm" | "acre" | "ha";
     location: number;
     google_maps_url: string;
     featured: boolean;

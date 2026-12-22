@@ -1,4 +1,5 @@
 from django.db import models
+from django.core.validators import MinValueValidator
 from django.utils.text import slugify
 
 
@@ -77,6 +78,10 @@ class Amenity(models.Model):
 
 
 class Property(models.Model):
+    AREA_UNITS = [
+        ("sqft", "Square feet"), ("sqm", "Square metres"),
+        ("acre", "Acres"), ("ha", "Hectares"),
+    ]
     title = models.CharField(max_length=255)
     slug = models.SlugField(
         unique=True,
@@ -105,6 +110,11 @@ class Property(models.Model):
 
     bedrooms = models.PositiveIntegerField()
     bathrooms = models.PositiveIntegerField()
+    area = models.DecimalField(
+        max_digits=14, decimal_places=2, null=True, blank=True,
+        validators=[MinValueValidator(0.01)],
+    )
+    area_unit = models.CharField(max_length=8, choices=AREA_UNITS, default="sqft")
 
     available_units = models.PositiveIntegerField(
         default=1,

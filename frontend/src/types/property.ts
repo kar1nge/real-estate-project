@@ -94,6 +94,8 @@ export interface Property {
 
     bedrooms: number;
     bathrooms: number;
+    area?: string | null;
+    area_unit?: "sqft" | "sqm" | "acre" | "ha";
 
     featured: boolean;
     homepage_order: number | null;
