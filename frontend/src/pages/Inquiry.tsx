@@ -19,7 +19,7 @@ function Inquiry() {
     name: "",
     email: "",
     phone: "",
-    subject: "",
+    subject: propertySlug ? "Property information" : "General assistance",
     message: "",
     property: "",
   });
@@ -61,7 +61,6 @@ function Inquiry() {
           setFormData((current) => ({
             ...current,
             property: String(property.id),
-            subject: current.subject || `Enquiry about ${property.title}`,
           }));
         })
         .catch(() => {
@@ -106,8 +105,8 @@ function Inquiry() {
         name: formData.name,
         email: formData.email,
         phone: formData.phone,
-        subject: formData.subject,
-        message: formData.message,
+        subject: (selectedProperty ? `${formData.subject} — ${selectedProperty.title}` : formData.subject).slice(0, 255),
+        message: formData.message.trim() || `I would like to enquire about ${selectedProperty ? `${selectedProperty.title} (${formData.subject.toLowerCase()})` : formData.subject.toLowerCase()}.`,
         property: formData.property ? Number(formData.property) : null,
       });
 
@@ -118,7 +117,7 @@ function Inquiry() {
         name: "",
         email: "",
         phone: "",
-        subject: "",
+        subject: "General assistance",
         message: "",
         property: "",
       });
@@ -270,19 +269,23 @@ function Inquiry() {
                   htmlFor="subject"
                   className="text-xs uppercase tracking-[0.2em] text-[#4A4A4A]"
                 >
-                  Subject
+                  What can we help with?
                 </label>
 
-                <input
+                <select
                   id="subject"
                   name="subject"
-                  type="text"
                   value={formData.subject}
                   onChange={handleChange}
-                  required
-                  placeholder="How can we help?"
                   className="mt-3 w-full border-b border-[#232323]/15 bg-transparent px-0 py-3 text-sm text-[#232323] outline-none transition-colors placeholder:text-[#4A4A4A]/50 focus:border-[#C5A572]"
-                />
+                >
+                  <option>Property information</option>
+                  <option>Pricing and availability</option>
+                  <option>A site visit</option>
+                  <option>Buying guidance</option>
+                  <option>Renting guidance</option>
+                  <option>General assistance</option>
+                </select>
               </div>
 
               <div className="sm:col-span-2">
@@ -338,7 +341,7 @@ function Inquiry() {
                   htmlFor="message"
                   className="text-xs uppercase tracking-[0.2em] text-[#4A4A4A]"
                 >
-                  Message
+                  Additional notes <span className="text-[#4A4A4A]/50">(Optional)</span>
                 </label>
 
                 <textarea
@@ -347,8 +350,7 @@ function Inquiry() {
                   rows={6}
                   value={formData.message}
                   onChange={handleChange}
-                  required
-                  placeholder="Tell us a little about what you need..."
+                  placeholder="Add any details you’d like us to know..."
                   className="mt-3 w-full resize-none border-b border-[#232323]/15 bg-transparent px-0 py-3 text-sm text-[#232323] outline-none transition-colors placeholder:text-[#4A4A4A]/50 focus:border-[#C5A572]"
                 />
               </div>

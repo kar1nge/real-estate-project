@@ -38,6 +38,11 @@ const sections = [
     to: "/manage/site-visits",
   },
   {
+    title: "Inquiries",
+    description: "Review property and general enquiries and send replies to clients.",
+    to: "/manage/inquiries",
+  },
+  {
     title: "Visitor Questions",
     description: "Review questions sent from the FAQs page and email visitors a reply.",
     to: "/manage/visitor-questions",

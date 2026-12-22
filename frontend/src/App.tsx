@@ -73,6 +73,7 @@ function App() {
             <Route path="employees" element={<EmployeeManagement />} />
             <Route path="site-visits" element={<SiteVisitManagement />} />
             <Route path="visitor-questions" element={<VisitorQuestions />} />
+            <Route path="inquiries" element={<VisitorQuestions kind="inquiry" />} />
             <Route path="blog" element={<BlogManagement />} />
             <Route path="my-account" element={<MyAccount />} />
             <Route path="accounts" element={<CmsAccounts />} />

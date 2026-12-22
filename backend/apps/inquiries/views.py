@@ -43,6 +43,11 @@ class InquiryListAPIView(generics.ListAPIView):
         queryset = Inquiry.objects.all()
         category = self.request.query_params.get("category")
         status_value = self.request.query_params.get("status")
+        kind = self.request.query_params.get("kind")
+        if kind == "faq":
+            queryset = queryset.filter(subject__istartswith="FAQ question:")
+        elif kind == "inquiry":
+            queryset = queryset.exclude(subject__istartswith="FAQ question:")
         if category and category != "all":
             queryset = queryset.filter(faq_category=category)
         if status_value and status_value != "all":

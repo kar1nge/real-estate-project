@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { API_BASE_URL } from "../../services/apiConfig";
 import { getCmsCsrfToken } from "../services/cmsAuthService";
 
-interface VisitorQuestion {
+interface Message {
   id: number;
   name: string;
   email: string;
@@ -20,25 +20,30 @@ interface VisitorQuestion {
 }
 
 const categories = [
-  ["general", "General"],
-  ["buying", "Buying"],
-  ["renting", "Renting"],
-  ["site_visits", "Site Visits"],
-  ["properties", "Properties"],
-  ["legal", "Legal"],
-  ["support", "Support"],
+  ["general", "General"], ["buying", "Buying"], ["renting", "Renting"],
+  ["site_visits", "Site Visits"], ["properties", "Properties"],
+  ["legal", "Legal"], ["support", "Support"],
 ] as const;
 
-async function loadQuestions(): Promise<VisitorQuestion[]> {
-  const response = await fetch(`${API_BASE_URL}inquiries/manage/`, { credentials: "include" });
-  if (!response.ok) throw new Error(response.status === 401 || response.status === 403 ? "Your CMS session may have expired. Sign in again to view visitor questions." : "Could not load visitor questions.");
-  const data = await response.json() as { results?: VisitorQuestion[] } | VisitorQuestion[];
-  const items = Array.isArray(data) ? data : data.results ?? [];
-  return items.filter((item) => item.subject.toLowerCase().startsWith("faq question:"));
+async function loadMessages(kind: "faq" | "inquiry"): Promise<Message[]> {
+  const messages: Message[] = [];
+  let page = 1;
+  let next = true;
+  while (next) {
+    const response = await fetch(`${API_BASE_URL}inquiries/manage/?kind=${kind}&page=${page}`, { credentials: "include" });
+    if (!response.ok) throw new Error(response.status === 401 || response.status === 403
+      ? "Your CMS session may have expired. Sign in again to view messages."
+      : "Could not load messages.");
+    const data = await response.json() as { results: Message[]; next: string | null } | Message[];
+    messages.push(...(Array.isArray(data) ? data : data.results));
+    next = !Array.isArray(data) && Boolean(data.next);
+    page += 1;
+  }
+  return messages;
 }
 
-export default function VisitorQuestions() {
-  const [questions, setQuestions] = useState<VisitorQuestion[]>([]);
+export default function VisitorQuestions({ kind = "faq" }: { kind?: "faq" | "inquiry" }) {
+  const [messages, setMessages] = useState<Message[]>([]);
   const [drafts, setDrafts] = useState<Record<number, string>>({});
   const [publishDrafts, setPublishDrafts] = useState<Record<number, boolean>>({});
   const [categoryFilter, setCategoryFilter] = useState("all");
@@ -48,61 +53,94 @@ export default function VisitorQuestions() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
 
-  async function refresh() {
+  useEffect(() => {
+    let cancelled = false;
+    setLoading(true);
     setError("");
-    try {
-      const rows = await loadQuestions();
-      setQuestions(rows);
-      setDrafts((current) => Object.fromEntries(rows.map((row) => [row.id, current[row.id] ?? row.response ?? ""])));
-      setPublishDrafts((current) => Object.fromEntries(rows.map((row) => [row.id, current[row.id] ?? row.publish_to_faq])));
-    } catch (reason) { setError(reason instanceof Error ? reason.message : "Could not load visitor questions."); }
-    finally { setLoading(false); }
-  }
+    loadMessages(kind).then((rows) => {
+      if (cancelled) return;
+      setMessages(rows);
+      setDrafts(Object.fromEntries(rows.map((row) => [row.id, row.response ?? ""])));
+      setPublishDrafts(Object.fromEntries(rows.map((row) => [row.id, row.publish_to_faq])));
+    }).catch((reason: unknown) => {
+      if (!cancelled) setError(reason instanceof Error ? reason.message : "Could not load messages.");
+    }).finally(() => { if (!cancelled) setLoading(false); });
+    return () => { cancelled = true; };
+  }, [kind]);
 
-  useEffect(() => { void refresh(); }, []);
+  const visible = useMemo(() => messages.filter((item) =>
+    (kind !== "faq" || categoryFilter === "all" || item.faq_category === categoryFilter) &&
+    (statusFilter === "all" || item.status === statusFilter)
+  ), [messages, kind, categoryFilter, statusFilter]);
 
-  const visibleQuestions = useMemo(() => questions.filter((question) =>
-    (categoryFilter === "all" || question.faq_category === categoryFilter) &&
-    (statusFilter === "all" || question.status === statusFilter)), [questions, categoryFilter, statusFilter]);
-
-  async function reply(question: VisitorQuestion) {
-    const responseText = drafts[question.id]?.trim();
-    if (!responseText) { setError("Write a reply before marking the question answered."); return; }
-    setSaving(question.id); setError(""); setNotice("");
-    const publish = publishDrafts[question.id] ?? question.publish_to_faq;
+  async function reply(item: Message) {
+    const response = drafts[item.id]?.trim();
+    if (!response) { setError("Write a reply before marking this answered."); return; }
+    setSaving(item.id); setError(""); setNotice("");
+    const publish = kind === "faq" && (publishDrafts[item.id] ?? item.publish_to_faq);
     try {
       const csrf = await getCmsCsrfToken();
-      const result = await fetch(`${API_BASE_URL}inquiries/manage/${question.id}/`, {
-        method: "PATCH",
-        credentials: "include",
+      const result = await fetch(`${API_BASE_URL}inquiries/manage/${item.id}/`, {
+        method: "PATCH", credentials: "include",
         headers: { "Content-Type": "application/json", "X-CSRFToken": csrf },
-        body: JSON.stringify({ response: responseText, status: "answered", publish_to_faq: publish }),
+        body: JSON.stringify({ response, status: "answered", publish_to_faq: publish }),
       });
-      const payload = await result.json().catch(() => ({})) as { detail?: string };
+      const payload = await result.json().catch(() => ({})) as Message & { detail?: string };
       if (!result.ok) throw new Error(payload.detail ?? `Could not save reply (HTTP ${result.status}).`);
-      setNotice(publish
-        ? "Marked answered and published to the public FAQs. Email delivery status appears beside the question."
-        : "Marked answered. This reply is not published on the public FAQs; email delivery status appears beside the question.");
-      await refresh();
+      setMessages((current) => current.map((row) => row.id === item.id ? payload : row));
+      setNotice(payload.response_sent
+        ? `Marked answered. Email sent.${payload.published_faq && payload.publish_to_faq ? " Published to public FAQs." : ""}`
+        : "Answer saved. Email delivery is pending; you can retry.");
     } catch (reason) { setError(reason instanceof Error ? reason.message : "Could not save reply."); }
     finally { setSaving(null); }
   }
 
   return <main className="min-h-screen px-4 py-10 text-[#232323] sm:px-6"><div className="mx-auto max-w-5xl">
-    <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#C5A572]">Website questions</p>
-    <h1 className="mt-2 font-serif text-4xl">Visitor Questions</h1>
-    <p className="mt-2 max-w-2xl text-sm leading-6 text-[#555]">Sort questions by category, reply by email, and choose which answers become public FAQs.</p>
-    {error && <p role="alert" className="mt-5 rounded-md bg-red-50 p-3 text-sm text-red-800">{error}</p>}{notice && <p role="status" className="mt-5 rounded-md bg-green-50 p-3 text-sm text-green-800">{notice}</p>}
+    <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#C5A572]">Website messages</p>
+    <h1 className="mt-2 font-serif text-4xl">{kind === "faq" ? "Visitor Questions" : "Inquiries"}</h1>
+    <p className="mt-2 text-sm leading-6 text-[#555]">Open a message to reply. Status and publication details appear on each card.</p>
+    {error && <p role="alert" className="mt-5 rounded-md bg-red-50 p-3 text-sm text-red-800">{error}</p>}
+    {notice && <p role="status" className="mt-5 rounded-md bg-green-50 p-3 text-sm text-green-800">{notice}</p>}
     <div className="mt-7 flex flex-wrap gap-4">
-      <label className="text-sm">Category<select value={categoryFilter} onChange={(event)=>setCategoryFilter(event.target.value)} className="ml-2 rounded-md border border-[#D8D3CA] bg-white px-3 py-2"><option value="all">All categories</option>{categories.map(([value,label])=><option key={value} value={value}>{label}</option>)}</select></label>
-      <label className="text-sm">Status<select value={statusFilter} onChange={(event)=>setStatusFilter(event.target.value)} className="ml-2 rounded-md border border-[#D8D3CA] bg-white px-3 py-2"><option value="all">All statuses</option><option value="new">New</option><option value="in_progress">In progress</option><option value="answered">Answered</option><option value="closed">Closed</option></select></label>
+      {kind === "faq" && <label className="text-sm">Category
+        <select value={categoryFilter} onChange={(event) => setCategoryFilter(event.target.value)} className="ml-2 rounded-md border border-[#D8D3CA] bg-white px-3 py-2">
+          <option value="all">All categories</option>{categories.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+        </select>
+      </label>}
+      <label className="text-sm">Status
+        <select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)} className="ml-2 rounded-md border border-[#D8D3CA] bg-white px-3 py-2">
+          <option value="all">All statuses</option><option value="new">New</option><option value="in_progress">In progress</option><option value="answered">Answered</option><option value="closed">Closed</option>
+        </select>
+      </label>
     </div>
-    {loading ? <p className="mt-8 text-sm text-[#666]">Loading visitor questions…</p> : visibleQuestions.length ? <div className="mt-5 space-y-5">{visibleQuestions.map((question)=><article key={question.id} className="rounded-xl border border-[#E8E5DF] bg-white p-5 sm:p-7">
-      <div className="flex flex-wrap items-start justify-between gap-3"><div><p className="text-xs uppercase tracking-wide text-[#888]">{new Date(question.created_at).toLocaleString()} · {question.faq_category_display}</p><h2 className="mt-2 font-serif text-2xl">{question.name}</h2><p className="mt-1 text-sm text-[#555]">{question.email} · {question.phone}</p></div><span className="rounded-full bg-[#F4F1EB] px-3 py-1 text-xs capitalize">{question.status}{question.publish_to_faq ? " · public FAQ" : ""}{question.response_sent ? " · emailed" : question.status === "answered" ? " · email pending" : ""}</span></div>
-      <p className="mt-5 whitespace-pre-wrap text-sm leading-6 text-[#333]">{question.message}</p>
-      <label className="mt-6 block text-sm font-medium">Your response<textarea rows={4} value={drafts[question.id] ?? ""} onChange={(event)=>setDrafts({...drafts,[question.id]:event.target.value})} className="mt-2 w-full rounded-md border border-[#D8D3CA] bg-white px-3 py-3 text-sm font-normal" placeholder="Write a helpful answer for the visitor…" /></label>
-      <label className="mt-4 flex items-start gap-3 text-sm"><input type="checkbox" checked={publishDrafts[question.id] ?? question.publish_to_faq} onChange={event=>setPublishDrafts({...publishDrafts,[question.id]:event.target.checked})} className="mt-1" /><span><span className="font-medium">Publish on public FAQs</span><span className="mt-1 block text-xs text-[#666]">When saved as answered, this Q&amp;A will appear under {question.faq_category_display}. Uncheck it later to hide it.</span></span></label>
-      <button type="button" disabled={saving === question.id} onClick={()=>void reply(question)} className="mt-4 rounded-md bg-[#232323] px-5 py-2.5 text-sm text-white disabled:opacity-50">{saving === question.id ? "Saving…" : question.status === "answered" && !question.response_sent ? "Retry email reply" : "Save answer"}</button>
-    </article>)}</div> : <p className="mt-8 rounded-xl border border-dashed border-[#D8D3CA] p-8 text-sm text-[#666]">No visitor questions match these filters.</p>}
+    {loading ? <p className="mt-8 text-sm">Loading messages…</p> : visible.length ? <div className="mt-5 space-y-3">
+      {visible.map((item) => <details key={item.id} className="rounded-xl border border-[#E8E5DF] bg-white">
+        <summary className="cursor-pointer px-5 py-4">
+          <span className="text-xs text-[#666]">{new Date(item.created_at).toLocaleString()}{kind === "faq" ? ` · ${item.faq_category_display}` : ""}</span>
+          <span className="mt-2 block break-words font-serif text-xl">{kind === "faq" ? item.message : item.subject}</span>
+          <span className="mt-2 flex flex-wrap gap-2 text-xs">
+            <span className="rounded-full bg-[#F4F1EB] px-3 py-1 capitalize">{item.status.replace("_", " ")}</span>
+            {kind === "faq" && <span className="rounded-full bg-[#F4F1EB] px-3 py-1">{item.published_faq && item.publish_to_faq ? "Published" : "Unpublished"}</span>}
+            {item.response_sent && <span className="rounded-full bg-green-50 px-3 py-1 text-green-800">Email sent</span>}
+          </span>
+        </summary>
+        <div className="border-t border-[#E8E5DF] px-5 py-5">
+          <p className="text-sm text-[#555]">{item.name} · {item.email} · {item.phone}</p>
+          {kind === "inquiry" && <p className="mt-4 whitespace-pre-wrap text-sm leading-6">{item.message}</p>}
+          <label className="mt-5 block text-sm font-medium">Reply
+            <textarea rows={4} value={drafts[item.id] ?? ""} onChange={(event) => setDrafts((current) => ({ ...current, [item.id]: event.target.value }))}
+              className="mt-2 w-full rounded-md border border-[#D8D3CA] px-3 py-3 text-sm font-normal" placeholder="Write a reply…" />
+          </label>
+          {kind === "faq" && <label className="mt-4 flex items-center gap-3 text-sm">
+            <input type="checkbox" checked={publishDrafts[item.id] ?? item.publish_to_faq} onChange={(event) => setPublishDrafts((current) => ({ ...current, [item.id]: event.target.checked }))} />
+            Publish on public FAQs
+          </label>}
+          <button type="button" disabled={saving === item.id} onClick={() => void reply(item)}
+            className="mt-4 rounded-md bg-[#232323] px-5 py-2.5 text-sm text-white disabled:opacity-50">
+            {saving === item.id ? "Saving…" : item.status === "answered" && !item.response_sent ? "Save and retry email" : "Save answer"}
+          </button>
+        </div>
+      </details>)}
+    </div> : <p className="mt-8 rounded-xl border border-dashed border-[#D8D3CA] p-8 text-sm text-[#666]">No messages match these filters.</p>}
   </div></main>;
 }
