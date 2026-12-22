@@ -11,6 +11,7 @@ import { getProperty } from "../services/propertyService";
 import VirtualTourViewer from "../components/properties/VirtualTourViewer";
 import AnimatedImage from "../components/ui/AnimatedImage";
 import PropertyAreaBadge from "../components/properties/PropertyAreaBadge";
+import ImageGlassBadge from "../components/ui/ImageGlassBadge";
 
 function getYoutubeEmbedUrl(url: string | null) {
   if (!url) return null;
@@ -195,9 +196,9 @@ function PropertyDetails() {
 
             {/* Property type */}
             <div className="absolute left-5 top-5 sm:left-8 sm:top-8">
-              <span className="rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-[10px] uppercase tracking-[0.2em] text-white backdrop-blur-md sm:px-4 sm:py-2 sm:text-xs">
+              <ImageGlassBadge className="rounded-full px-3 py-1.5 text-[10px] uppercase tracking-[0.2em] sm:px-4 sm:py-2 sm:text-xs">
                 {property.property_type.name}
-              </span>
+              </ImageGlassBadge>
             </div>
 
             {/* Hero information */}

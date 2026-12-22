@@ -1,4 +1,5 @@
 import type { Property } from "../../types/property";
+import ImageGlassBadge from "../ui/ImageGlassBadge";
 
 const units = {
   sqft: { short: "ft²", name: "square feet" },
@@ -14,12 +15,12 @@ export default function PropertyAreaBadge({ property }: { property: Property }) 
   if (!unit) return null;
   const formatted = area.toLocaleString("en-KE", { maximumFractionDigits: 2 });
   return (
-    <span
-      aria-label={`Property area: ${formatted} ${unit.name}`}
-      className="shrink-0 rounded-xl border border-white/35 bg-[#18352F] px-3 py-2 text-right text-white shadow-md sm:px-4"
+    <ImageGlassBadge
+      label={`Property area: ${formatted} ${unit.name}`}
+      className="rounded-xl px-3 py-2 text-right sm:px-4"
     >
-      <span className="block text-[9px] font-medium uppercase tracking-[0.15em] text-white/80">Area</span>
+      <span className="block text-[9px] font-medium uppercase tracking-[0.15em]">Area</span>
       <span className="block text-base font-semibold leading-tight tabular-nums sm:text-lg">{formatted} <span className="text-xs font-medium sm:text-sm">{unit.short}</span></span>
-    </span>
+    </ImageGlassBadge>
   );
 }
