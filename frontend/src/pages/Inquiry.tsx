@@ -1,13 +1,19 @@
 import { useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import axios from "axios";
 import { createInquiry } from "../services/inquiryService";
-import { getProperties } from "../services/propertyService";
+import { getProperties, getProperty } from "../services/propertyService";
 import type { Property } from "../types/property";
 import Navbar from "../components/layout/Navbar";
 import Footer from "../components/layout/Footer";
+import AnimatedImage from "../components/ui/AnimatedImage";
 
 function Inquiry() {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const propertySlug = searchParams.get("property");
   const [properties, setProperties] = useState<Property[]>([]);
+  const [linkedProperty, setLinkedProperty] = useState<Property | null>(null);
+  const [propertyNotice, setPropertyNotice] = useState("");
 
   const [formData, setFormData] = useState({
     name: "",
@@ -25,8 +31,16 @@ function Inquiry() {
   useEffect(() => {
     async function loadProperties() {
       try {
-        const response = await getProperties();
-        setProperties(response.results);
+        const allProperties: Property[] = [];
+        let page = 1;
+        let hasNext = true;
+        while (hasNext) {
+          const response = await getProperties({ page });
+          allProperties.push(...response.results);
+          hasNext = Boolean(response.next);
+          page += 1;
+        }
+        setProperties(allProperties);
       } catch (error) {
         console.error("Failed to load properties:", error);
       }
@@ -35,12 +49,44 @@ function Inquiry() {
     loadProperties();
   }, []);
 
+  useEffect(() => {
+    let cancelled = false;
+    setLinkedProperty(null);
+    setPropertyNotice("");
+    if (propertySlug) {
+      getProperty(propertySlug)
+        .then((property) => {
+          if (cancelled) return;
+          setLinkedProperty(property);
+          setFormData((current) => ({
+            ...current,
+            property: String(property.id),
+            subject: current.subject || `Enquiry about ${property.title}`,
+          }));
+        })
+        .catch(() => {
+          if (!cancelled) {
+            setPropertyNotice("This property is no longer available. You can still send a general enquiry.");
+            setFormData((current) => ({ ...current, property: "" }));
+          }
+        });
+    }
+    return () => { cancelled = true; };
+  }, [propertySlug]);
+
+  const selectedProperty = properties.find((property) => String(property.id) === formData.property)
+    || (linkedProperty && String(linkedProperty.id) === formData.property ? linkedProperty : null);
+
   function handleChange(
     event: React.ChangeEvent<
       HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
     >
   ) {
     const { name, value } = event.target;
+
+    if (name === "property" && propertySlug) {
+      setSearchParams({}, { replace: true });
+    }
 
     setFormData((current) => ({
       ...current,
@@ -66,6 +112,7 @@ function Inquiry() {
       });
 
       setSuccess(true);
+      if (propertySlug) setSearchParams({}, { replace: true });
 
       setFormData({
         name: "",
@@ -255,12 +302,35 @@ function Inquiry() {
                 >
                   <option value="">No specific property</option>
 
+                  {linkedProperty && !properties.some((property) => property.id === linkedProperty.id) && (
+                    <option value={linkedProperty.id}>
+                      {linkedProperty.title} — {linkedProperty.location.name}
+                    </option>
+                  )}
+
                   {properties.map((property) => (
                     <option key={property.id} value={property.id}>
                       {property.title} — {property.location.name}
                     </option>
                   ))}
                 </select>
+                {propertyNotice && <p role="status" className="mt-3 text-sm text-[#4A4A4A]">{propertyNotice}</p>}
+                {selectedProperty && (
+                  <div className="mt-4 flex items-center gap-4 rounded-2xl border border-[#232323]/10 p-3">
+                    {selectedProperty.images?.[0]?.image && (
+                      <AnimatedImage
+                        src={selectedProperty.images[0].image}
+                        alt=""
+                        frameClassName="h-16 w-24 shrink-0 rounded-xl"
+                        className="h-full w-full object-cover"
+                      />
+                    )}
+                    <div>
+                      <p className="text-sm font-medium text-[#232323]">{selectedProperty.title}</p>
+                      <p className="mt-1 text-xs text-[#4A4A4A]">{selectedProperty.location.name}</p>
+                    </div>
+                  </div>
+                )}
               </div>
 
               <div className="sm:col-span-2">

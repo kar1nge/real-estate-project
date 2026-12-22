@@ -175,7 +175,8 @@ function PropertyDetails() {
       {/* Property Hero */}
       <section className="px-[clamp(1rem,3vw,2.5rem)] pt-5 sm:pt-6">
         <div className="mx-auto w-full max-w-[1800px]">
-          <div className="relative h-[clamp(25rem,52vw,40rem)] overflow-hidden rounded-[28px] bg-[#18352F] sm:rounded-[36px]">
+          <div className="grid items-stretch gap-5 lg:grid-cols-[minmax(0,1.8fr)_minmax(0,1fr)] lg:gap-8">
+          <div className="relative h-[clamp(20rem,40vw,35rem)] overflow-hidden rounded-[28px] bg-[#18352F] sm:rounded-[36px]">
             {property.images?.[0]?.image ? (
               <AnimatedImage
                 src={property.images[0].image}
@@ -183,7 +184,7 @@ function PropertyDetails() {
                 loading="eager"
                 fetchPriority="high"
                 frameClassName="absolute inset-0"
-                className="absolute inset-0 h-full w-full object-contain"
+                className="absolute inset-0 h-full w-full object-cover"
               />
             ) : (
               <div className="absolute inset-0 bg-neutral-200" />
@@ -210,11 +211,14 @@ function PropertyDetails() {
                   {property.title}
                 </h1>
 
-                <p className="mt-3 max-w-2xl text-sm leading-6 text-white/70 sm:text-base">
-                  {property.short_description}
-                </p>
               </div>
             </div>
+          </div>
+          <div className="flex items-center px-1 py-3 lg:px-4">
+            <p className="max-w-xl text-base leading-8 text-neutral-600 sm:text-lg sm:leading-9">
+              {property.short_description}
+            </p>
+          </div>
           </div>
 
           {/* =========================================
@@ -664,9 +668,8 @@ function PropertyDetails() {
             </p>
 
             <div className="mt-7 flex flex-wrap gap-3">
-              <button
-                type="button"
-                onClick={() => navigate("/inquiry")}
+              <Link
+                to={`/inquiry?property=${encodeURIComponent(property.slug)}`}
                 className="
         inline-flex
         items-center
@@ -683,7 +686,7 @@ function PropertyDetails() {
               >
                 Make an enquiry
                 <span className="ml-2">→</span>
-              </button>
+              </Link>
 
               {property.google_maps_url && (
                 <a
